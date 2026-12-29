@@ -270,13 +270,17 @@ svg text{font-family:var(--font-sans);fill:var(--foreground);user-select:none}
 .deep{margin-top:13px;border-top:1px solid var(--border);padding-top:11px}
 .deep summary{list-style:none;display:inline-flex;align-items:center;gap:8px;font-size:13.2px;font-weight:650;color:var(--mode);cursor:pointer;user-select:none}
 .deep summary::-webkit-details-marker{display:none}
-.deep summary .plus{width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--mode) 16%,transparent);display:grid;place-items:center;font-family:var(--font-mono);font-size:14px;line-height:1;transition:transform .2s}
+.deep summary .plus{width:20px;height:20px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--mode) 16%,transparent);display:grid;place-items:center;font-family:var(--font-mono);font-size:14px;line-height:1;transition:transform .2s}
 .deep[open] summary .plus{transform:rotate(45deg)}
-.deep-body{margin-top:10px;display:grid;gap:9px;font-size:13.6px;line-height:1.6;color:color-mix(in srgb,var(--foreground) 90%,transparent)}
+.deep-body{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;font-size:13.8px;line-height:1.62;color:color-mix(in srgb,var(--foreground) 91%,transparent)}
+.deep-sec:last-child:nth-child(odd){grid-column:1 / -1}
 .deep-body p{margin:0}
+.deep-sec{padding:10px 12px;border-radius:10px;background:var(--soft);border:1px solid color-mix(in srgb,var(--border) 65%,transparent)}
+.deep-sec h3{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--mode)}
+.deep-sec p{margin:0;text-wrap:pretty}
 
 /* ===== HORMONE DOCK ===== */
-.tray-bar{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 0 8px}
+.tray-bar{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 0 6px}
 .tray-h{font-size:13px;color:var(--muted-foreground);font-weight:500}
 .tray-h b{color:var(--foreground)}
 .tray{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
@@ -332,6 +336,7 @@ svg text{font-family:var(--font-sans);fill:var(--foreground);user-select:none}
   .why-box{padding-left:12px}
   .tray{grid-template-columns:repeat(5,1fr);row-gap:5px}
   .tray button{font-size:11px;padding:6px 1px 7px}
+  .deep-body{grid-template-columns:1fr}
   .gloss-grid{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
@@ -727,6 +732,12 @@ svg text{font-family:var(--font-sans);fill:var(--foreground);user-select:none}
     </button>
   </div>
 
+<!-- 6. INTERACTIVE HORMONE DOCK -->
+  <div class="tray-bar">
+    <div class="tray-h" id="trH"></div>
+  </div>
+  <div class="tray" id="tray"></div>
+
   <!-- 4. CAUSAL DOMINO STRIP -->
   <div class="chain" id="chainBar" aria-label="Cadena causa y efecto"></div>
 
@@ -758,17 +769,12 @@ svg text{font-family:var(--font-sans);fill:var(--foreground);user-select:none}
       <div id="tpB"></div>
     </div>
 
-    <details class="deep" id="deepBox">
-      <summary><span class="plus">+</span><span id="deepSum">Entender el porqué a fondo</span></summary>
+    <details class="deep" id="deepBox" open>
+      <summary><span class="plus">+</span><span id="deepSum">Entender el porqué a fondo (mecanismo y efecto dominó)</span></summary>
       <div class="deep-body" id="deepBody"></div>
     </details>
   </section>
 
-  <!-- 6. INTERACTIVE HORMONE DOCK -->
-  <div class="tray-bar">
-    <div class="tray-h" id="trH"></div>
-  </div>
-  <div class="tray" id="tray"></div>
 
   <!-- 7. COLLAPSIBLE FULL GLOSSARY -->
   <details class="gloss-wrap" id="glossWrap">
@@ -821,28 +827,7 @@ const glyph=k=>`<g style="fill:${M[k].c};stroke:${M[k].c}" stroke-width="2" stro
 const ico=k=>`<svg viewBox="-10 -10 20 20" aria-hidden="true">${glyph(k)}</svg>`;
 
 /* ---------- Diccionario de 18 conceptos (clicable en texto y en cajón inferior) ---------- */
-const GLOSS={
-  insulina:{t:'Insulina',d:'Hormona fabricada por el páncreas cuando entra comida. No entra en la célula: encaja en su receptor como una llave para abrir las puertas GLUT4 al azúcar, cerrar la salida de grasa y ordenar al riñón que retenga sodio.'},
-  glucagon:{t:'Glucagón',d:'La pareja opuesta de la insulina, también del páncreas. Sube cuando pasan horas sin comer y avisa al hígado para que libere glucosa guardada y fabrique cetonas.'},
-  glut4:{t:'GLUT4 (puerta del azúcar)',d:'Transportador microscópico que vive guardado dentro del músculo y la grasa. Cuando la insulina gira su cerradura en la membrana, GLUT4 sube a la superficie y deja entrar la glucosa.'},
-  glucogeno:{t:'Glucógeno',d:'Cadenas ramificadas de glucosa que el hígado y el músculo guardan como depósito rápido. El del hígado mantiene el azúcar en sangre estable durante las primeras 16–24 horas sin comer.'},
-  natriuresis:{t:'Natriuresis (pérdida de sal)',d:'Salida acelerada de sodio por la orina al bajar la insulina. Como el agua persigue a la sal por ósmosis, provoca la bajada rápida de peso y los típicos mareos si no repones electrolitos.'},
-  grelina:{t:'Grelina',d:'Hormona que fabrica el estómago vacío. No sube sin parar al ayunar: funciona por reloj aprendido en oleadas a tus horas habituales de comida y luego baja sola.'},
-  leptina:{t:'Leptina',d:'Mensajero producido por las células de grasa que informa al cerebro de cuántas reservas tienes. Cae rápido al empezar a ayunar, antes de que adelgaces de verdad.'},
-  bhb:{t:'Cetonas (BHB · beta-hidroxibutirato)',d:'Moléculas limpias que el hígado fabrica a partir de tu grasa cuando baja la insulina. Alimentan cerebro, corazón y músculo ahorrando proteína, y además actúan como señal antiinflamatoria.'},
-  atp:{t:'ATP y AMP (pilas celulares)',d:'El ATP es la pila cargada que mueve cada reacción de tus células (tiene 3 fosfatos). Al gastarse pasa a ADP y, si se consume rápido, a AMP (pila descargada), que sirve de alarma energética.'},
-  ampk:{t:'AMPK',d:'Sensor maestro de batería baja. Cuando sube la proporción AMP/ATP, AMPK se enciende, frena a mTORC1, activa la quema de grasa y da luz verde a la limpieza interna (autofagia).'},
-  mtorc1:{t:'mTORC1',d:'Sensor maestro de abundancia y obra. Necesita dos llaves a la vez: señal de insulina/IGF-1 y aminoácidos reales. Encendido construye proteína y tejido; apagado levanta el freno del reciclaje.'},
-  autofagia:{t:'Autofagia',d:'Literalmente «comerse a uno mismo» de forma selectiva: una bolsa de doble membrana (autofagosoma) rodea proteínas rotas o viejas para desmontarlas en ladrillos reutilizables.'},
-  mitofagia:{t:'Mitofagia',d:'Autofagia especializada en retirar mitocondrias gastadas que ya fabrican poco ATP y sueltan demasiado estrés oxidativo, dejando sitio a centrales eléctricas nuevas.'},
-  lisosoma:{t:'Lisosoma',d:'Estómago microscópico ácido lleno de enzimas digestivas dentro de la célula. Se fusiona con el autofagosoma para reciclar su contenido en aminoácidos y lípidos limpios.'},
-  gh:{t:'GH (Hormona del crecimiento)',d:'Pulsos lanzados por la hipófisis. En ayunas sube varios órdenes de magnitud para movilizar grasa y ayudar a proteger la masa muscular mientras no comes.'},
-  igf1:{t:'IGF-1 y PKA',d:'IGF-1 es la señal de crecimiento que fabrica el hígado; activa la enzima PKA y a mTORC1. Al ayunar cae fuerte porque el hígado ignora la GH sin nutrientes, poniendo a las células madre en modo ahorro.'},
-  t3:{t:'T3 (Hormona tiroidea activa)',d:'Forma activa que marca el termostato y gasto metabólico celular. La tiroides suelta T4 y el hígado la convierte en T3; en ayuno prolongado reduce esa conversión de forma reversible para ahorrar energía.'},
-  cortisol:{t:'Cortisol',d:'Hormona esteroidea de las suprarrenales que te despierta por la mañana y asegura glucosa y tensión arterial en ayunas. Útil en picos fisiológicos; agotador si se dispara por falta de sal o estrés crónico.'},
-  orexina:{t:'Orexina',d:'Neuropéptido del hipotálamo que regula la vigilia y el foco mental. Se activa con glucosa baja y grelina: por eso en ayunas suele aparecer alerta mental en lugar de somnolencia.'},
-  bdnf:{t:'BDNF y NLRP3',d:'BDNF es una proteína que favorece conexiones neuronales; NLRP3 es un complejo que dispara inflamación inmunitaria. En modelos experimentales, el BHB sube BDNF e inhibe NLRP3 (en humanos aún en estudio).'}
-};
+const GLOSS={"insulina":{"t":"Insulina","d":"Hormona proteica fabricada por las células beta del páncreas en cuanto detectan glucosa o aminoácidos entrando en sangre. No entra nunca dentro de la célula: actúa como una llave en la cerradura externa (receptor), ordenando abrir puertas GLUT4 al azúcar, guardar glucógeno en el hígado, bloquear la salida de grasa y pedir al riñón que retenga sodio."},"glucagon":{"t":"Glucagón","d":"La hormona espejo de la insulina, producida justo al lado por las células alfa del páncreas. Mientras la insulina está alta, el glucagón queda frenado; en cuanto pasan horas sin comer y cae la insulina, el glucagón despierta y ordena al hígado liberar su glucógeno guardado, fabricar glucosa nueva y activar la producción de cetonas."},"glut4":{"t":"GLUT4 (compuerta del azúcar)","d":"Es una proteína-túnel que vive guardada en vesículas dentro del músculo y el tejido graso. Cuando la insulina gira su receptor en la superficie, esas vesículas suben y se funden con la membrana, abriendo miles de compuertas para que entre la glucosa. Sin insulina se vuelven a esconder, reservando el azúcar para el cerebro."},"glucogeno":{"t":"Glucógeno","d":"Es la forma en la que tu cuerpo empaqueta glucosa como reserva rápida: miles de moléculas de azúcar encadenadas como ramas de un árbol. El hígado guarda unos 80–100 g para mantener estable el azúcar de toda la sangre (dura ~16–24 h en ayuno), mientras que el músculo guarda su propio glucógeno solo para uso local. Cada gramo retiene ~3 g de agua."},"natriuresis":{"t":"Natriuresis (pérdida renal de sal)","d":"Eliminación acelerada de sodio por la orina cuando baja la insulina. La insulina estimula directamente bombas que recuperan sodio en los túbulos del riñón; al desaparecer ese estímulo, la sal se queda en el líquido filtrado y arrastra agua detrás por ósmosis. Explica tanto la bajada rápida de peso inicial como los mareos si no repones electrolitos."},"grelina":{"t":"Grelina","d":"Hormona fabricada sobre todo en el fondo del estómago cuando está vacío. No sube de forma infinita cuanto más ayunas: sigue un reloj aprendido por tu cerebro, generando picos de 30–60 minutos a tus horas habituales de comida y bajando sola después. Además de abrir el apetito, estimula a la hipófisis para soltar hormona del crecimiento (GH)."},"leptina":{"t":"Leptina","d":"Mensajero producido por tus células de grasa que actúa como «indicador de combustible a largo plazo» para el cerebro. Informa al hipotálamo de que hay reservas suficientes para mantener alta la tiroides y el gasto calórico. Al ayunar cae bruscamente en 24–48 h —mucho antes de perder grasa visible— para avisar de que conviene entrar en modo ahorro."},"bhb":{"t":"Cetonas (BHB · beta-hidroxibutirato)","d":"Combustible limpio y soluble en agua que el hígado fabrica troceando ácidos grasos cuando baja la insulina y se agota el glucógeno. A diferencia de las grasas largas, el BHB cruza sin problema la barrera del cerebro para cubrir hasta el 50–70 % de su energía, ahorrando proteína muscular. Además actúa como molécula señalizadora con efecto antiinflamatorio en modelos experimentales."},"atp":{"t":"ATP y AMP (pilas celulares)","d":"El ATP (trifosfato de adenosina) es la moneda energética universal: una molécula con tres fosfatos cargados como un muelle comprimido. Al soltar un fosfato mueve músculos o repara tejidos y se convierte en ADP. Cuando el consumo aprieta, una enzima junta 2 ADP para sacar 1 ATP de emergencia y 1 AMP (pila descargada), que sirve de alarma directa para encender AMPK."},"ampk":{"t":"AMPK","d":"Sensor maestro de escasez energética presente en casi todas tus células. Tiene huecos donde compiten el ATP (pila llena) y el AMP (pila gastada). En cuanto sube la proporción de AMP, se acopla a AMPK, la enciende y dispara un plan de ahorro inmediato: apaga a mTORC1, acelera la quema de grasa y da luz verde a la autofagia."},"mtorc1":{"t":"mTORC1","d":"El interruptor maestro de construcción y crecimiento celular. Para encenderse exige dos permisos simultáneos: señales hormonales de abundancia (insulina o IGF-1) y ladrillos reales presentes (especialmente aminoácidos como la leucina). Mientras está encendido ordena a los ribosomas fabricar proteína y bloquea activamente la autofagia."},"autofagia":{"t":"Autofagia","d":"Sistema interno de control de calidad y reciclaje celular (descubierto en detalle por Yoshinori Ohsumi, Nobel 2016). Cuando mTORC1 se apaga y AMPK se activa, la célula construye una doble membrana llamada autofagosoma que envuelve proteínas mal plegadas, restos viejos y orgánulos gastados para desmontarlos en aminoácidos limpios."},"mitofagia":{"t":"Mitofagia","d":"Forma especializada de autofagia dirigida a retirar mitocondrias viejas o dañadas. Una mitocondria defectuosa pierde voltaje en su membrana, fabrica menos ATP y suelta demasiados radicales libres (chispas oxidativas). Al marcarla con etiquetas químicas (vía PINK1/Parkin), el autofagosoma la recicla y deja sitio a centrales nuevas."},"lisosoma":{"t":"Lisosoma","d":"Vesícula ácida llena de más de 50 enzimas digestivas que funciona como planta de reciclaje dentro de la célula. Se funde con el autofagosoma y trocea su contenido en aminoácidos y lípidos básicos. Sus enzimas solo funcionan a pH muy ácido (~4,5), un seguro brillante para que, si alguna escapa al citoplasma neutro, se desactive y no digiera la célula."},"gh":{"t":"GH (Hormona del crecimiento)","d":"Hormona liberada a pulsos por la hipófisis. Al comer trabaja junto con el hígado para producir IGF-1 y construir tejido. En ayunas cambia totalmente de estrategia: como el hígado deja de fabricar IGF-1, se levanta el freno sobre la hipófisis y la GH se multiplica varias veces para liberar grasa y proteger la masa muscular."},"igf1":{"t":"IGF-1 y PKA","d":"IGF-1 es el factor de crecimiento similar a la insulina que fabrica el hígado cuando hay GH y nutrientes a la vez; activa la enzima PKA y a mTORC1. Durante un ayuno de varios días, el hígado cae en «resistencia a la GH» y desploma el IGF-1, reduciendo PKA y poniendo a las células madre en modo ahorro y resistencia al estrés."},"t3":{"t":"T3 (Hormona tiroidea activa)","d":"Es la versión realmente activa de la hormona tiroidea y marca el termostato metabólico de cada célula. La tiroides libera sobre todo T4 (precursor), y el hígado y otros tejidos le quitan un átomo de yodo para volverla T3. Al ayunar varios días esa conversión se frena temporalmente (subiendo T3 inversa) para ahorrar energía y alargar tus reservas."},"cortisol":{"t":"Cortisol","d":"Hormona esteroidea fabricada en la corteza de las suprarrenales a partir del colesterol. Sigue un ritmo diario (pico al despertar para darte energía) y en ayunas ayuda al hígado a sostener un mínimo de glucosa y la tensión arterial. En picos fisiológicos es un aliado; disparado en exceso por falta de sal, agua o estrés crónico sí puede desgastar músculo."},"orexina":{"t":"Orexina","d":"Neuropéptido fabricado por un pequeño grupo de neuronas del hipotálamo que controla el estado de alerta, el foco y las ganas de moverse. La glucosa alta y la leptina la frenan (de ahí el sueño tras una comida copiosa), mientras que la glucosa baja y la grelina la activan: biológicamente necesitas mente despierta para conseguir alimento."},"bdnf":{"t":"BDNF y NLRP3","d":"Dos piezas clave en investigación sobre cetonas y ayuno. El BDNF (factor neurotrófico derivado del cerebro) es una proteína que ayuda a mantener y reforzar conexiones entre neuronas; NLRP3 es un complejo inmunitario («inflamasoma») que dispara cascadas inflamatorias. En estudios de laboratorio y ratones, el BHB eleva BDNF e inhibe NLRP3; en humanos su impacto clínico directo sigue en estudio."}};
 
 /* Convierte [[clave|texto]] en términos clicables */
 const linkify=s=>s.replace(/\[\[([a-z0-9_]+)\|([^\]]+)\]\]/g,(_,k,lbl)=>`<button type="button" class="term" data-g="${k}">${lbl}</button>`);
@@ -916,525 +901,10 @@ const EV={
   animal:['ev-animal','Sobre todo evidencia en animales']
 };
 
-const T={
-  fed:[
-    'Abundancia: guardar energía y construir',
-    'Llega comida al intestino, sube el azúcar y el páncreas reparte [[insulina|insulina]]. Todos los órganos reciben la misma orden: hay sobrante, guarda reservas y fabrica tejido.',
-    'Tus órganos no se ven entre sí: se hablan echando hormonas a la sangre. Todas las células las ven pasar, pero solo responde la que tiene la cerradura exacta.',
-    'human',
-    [
-      'Cuando digieres comida, la glucosa y los aminoácidos cruzan la pared del intestino hacia la sangre. En minutos, las células beta del páncreas detectan ese repunte y liberan [[insulina|insulina]], que viaja a todo el cuerpo.',
-      'Su efecto es coordinado: en el músculo abre puertas [[glut4|GLUT4]] para absorber glucosa y enciende [[mtorc1|mTORC1]] para construir proteína; en el hígado rellena el [[glucogeno|glucógeno]]; en la grasa cierra el candado para no soltar lípidos; y en el riñón ordena retener sodio.',
-      'Toca cualquier órgano, cualquier parte de la célula o una hormona de la bandeja inferior para ver exactamente a quién habla y qué otras hormonas sube o frena.'
-    ],
-    'Consejo: pulsa cualquier palabra con subrayado punteado para ver su definición al momento.'
-  ],
-  fast:[
-    'Reparación: quemar reservas y reciclar',
-    'Sin comida nueva, la [[insulina|insulina]] cae y toman el mando [[glucagon|glucagón]], [[gh|GH]] y [[bhb|cetonas]]. El cuerpo abre la despensa de grasa y las células activan la limpieza interna.',
-    'Construir ladrillo nuevo y demoler piezas viejas a la vez sería un desperdicio. Por eso tu cuerpo alterna: cuando falta energía externa, para la obra y hace mantenimiento.',
-    'mixed',
-    [
-      'Al desaparecer la señal de [[insulina|insulina]], pasan cuatro cosas en cadena: el hígado vacía su [[glucogeno|glucógeno]], el riñón deja de retener tanto sodio ([[natriuresis|natriuresis]]), la grasa suelta ácidos grasos y el hígado los transforma en [[bhb|cetonas BHB]].',
-      'Dentro de la célula, el balancín gira de [[mtorc1|mTORC1]] hacia [[ampk|AMPK]]: se frena la construcción costosa y se abre paso la [[autofagia|autofagia]] y la [[mitofagia|mitofagia]] para reciclar proteínas y mitocondrias desgastadas.',
-      'Importante: la transición a grasa y cetonas está sobradamente medida en humanos; el pico exacto de autofagia en cada órgano humano sigue investigándose.'
-    ],
-    'Cambia a «La historia» arriba para ver caer cada ficha del dominó paso a paso.'
-  ],
-  o:{
-    cerebro:[
-      'Cerebro: el centro que decide',
-      'Lee en la sangre cuánta energía queda. Con [[leptina|leptina]] se siente tranquilo; con [[grelina|grelina]] busca comida. En ayunas cubre gran parte de su gasto con [[bhb|cetonas]].',
-      'Los ácidos grasos casi no cruzan su barrera protectora, pero las cetonas sí. Así evita tener que deshacer músculo para fabricar azúcar.',
-      'human',
-      [
-        'Tu cerebro pesa ~2 % del cuerpo pero consume cerca del 20 % de tu energía en reposo. Las grasas largas de la sangre viajan pegadas a proteínas grandes que no atraviesan bien la barrera hematoencefálica.',
-        'Por eso el hígado trocea esa grasa en [[bhb|BHB]], una molécula diminuta y soluble en agua que entra directo en las neuronas por transportadores propios. En ayunos de varios días, las cetonas cubren el 50–70 % del gasto cerebral.',
-        'Además, el hipotálamo enciende neuronas de [[orexina|orexina]] cuando baja la glucosa: biológicamente necesitas claridad mental para encontrar alimento, no quedarte dormido.'
-      ]
-    ],
-    hipofisis:[
-      'Hipófisis: la antena que traduce órdenes',
-      'Cuelga justo bajo el cerebro y traduce sus impulsos nerviosos en hormonas: dirige tiroides y suprarrenales, y lanza pulsos de [[gh|GH]].',
-      'El cerebro habla electricidad; el resto del cuerpo escucha química en la sangre. La hipófisis es el traductor entre los dos idiomas.',
-      'human',
-      [
-        'Cuando el estómago manda [[grelina|grelina]] y el hígado deja de fabricar [[igf1|IGF-1]], se levanta el freno natural que mantenía quieta a la hipófisis.',
-        'Como respuesta, dispara pulsos mucho más altos de [[gh|hormona del crecimiento (GH)]]. En ayunas, esa GH no sirve para crecer (sin IGF-1 ni aminoácidos no hay obra), sino para movilizar grasa y ayudar a proteger el músculo.'
-      ]
-    ],
-    tiroides:[
-      'Tiroides: el termostato metabólico',
-      'Marca a qué velocidad queman energía tus células. Suelta sobre todo T4, que el hígado y otros tejidos convierten en [[t3|T3]] activa.',
-      'Cuando faltan calorías durante días, el cuerpo convierte menos T4 en T3: baja unos grados la calefacción para que las reservas duren mucho más.',
-      'human',
-      [
-        '¿Por qué suelen enfriarse las manos y pies a partir del día 2–3 sin comer? Porque tu hígado reduce la enzima que convierte T4 en [[t3|T3]] activa y desvía parte hacia T3 inversa (inactiva).',
-        'Es un modo «eco» inteligente y completamente reversible: en cuanto reintroduces comida y sube un poco la [[insulina|insulina]], la conversión vuelve a la normalidad en días.'
-      ]
-    ],
-    higado:[
-      'Hígado: la gran refinería central',
-      'Al comer almacena azúcar como [[glucogeno|glucógeno]] y fabrica [[igf1|IGF-1]]. En ayunas primero devuelve ese azúcar y luego convierte grasa en [[bhb|cetonas]].',
-      'Toda la sangre del intestino y del páncreas pasa primero por el hígado. Es el primero en enterarse de si toca guardar o repartir.',
-      'human',
-      [
-        'El hígado funciona como un depósito intermedio de unos 80–100 g de [[glucogeno|glucógeno]]. Mientras no comes, el [[glucagon|glucagón]] le ordena ir soltando glucosa gota a gota para mantener estable la glucemia.',
-        'Cuando ese depósito se agota y le llega una avalancha de ácidos grasos desde la grasa, sus mitocondrias los rompen tan rápido que generan exceso de acetil-CoA y lo empaquetan en [[bhb|cetonas BHB]] para enviar al cerebro, corazón y músculo.'
-      ]
-    ],
-    estomago:[
-      'Estómago: el reloj del apetito',
-      'Además de digerir, avisa. Vacío fabrica [[grelina|grelina]], la hormona del hambre; al llenarse y estirarse, deja de soltarla.',
-      'La grelina sigue un reloj aprendido: sube a tus horas habituales de comer y baja sola a la hora o dos, aunque no hayas comido nada.',
-      'human',
-      [
-        'Por eso el hambre en un ayuno de varios días no crece en línea recta hasta volverse insoportable: viene en olas ligadas a tus horarios habituales (desayuno, comida, cena) y suele suavizarse a partir del día 2–3, también porque las [[bhb|cetonas]] atenúan la señal de [[grelina|grelina]].',
-        'Además, entre comidas el tubo digestivo activa ondas de limpieza (complejo motor migratorio) que barren restos y bacterias fuera del intestino delgado.'
-      ]
-    ],
-    pancreas:[
-      'Páncreas: el director de orquesta',
-      'Mide el azúcar de tu sangre segundo a segundo y elige mensajero: [[insulina|insulina]] si sobra, [[glucagon|glucagón]] si falta.',
-      'Las células que fabrican insulina y glucagón viven juntas en islotes: la insulina frena directamente al glucagón, así que funcionan como un balancín perfecto.',
-      'human',
-      [
-        'Todo el cambio entre «modo abundancia» y «modo reparación» nace aquí. Mientras haya picos de glucosa o mucha proteína entrando, la [[insulina|insulina]] manda y bloquea el [[glucagon|glucagón]].',
-        'En cuanto baja la insulina por debajo de cierto umbral, el [[glucagon|glucagón]] sube sin obstáculos y cambia la polaridad química de hígado, grasa y riñones casi a la vez.'
-      ]
-    ],
-    rinon:[
-      'Riñón: el guardián de la sal y el agua',
-      'Filtra tu sangre decenas de veces al día y decide cuánta sal, potasio y agua devuelve a la circulación.',
-      'La [[insulina|insulina]] le da la orden de recuperar sodio. Al bajar la insulina, esa orden desaparece: la sal se escapa por la orina y arrastra agua por ósmosis.',
-      'human',
-      [
-        'Este es uno de los «porqués» más importantes y menos conocidos: los túbulos del riñón tienen transportadores de sodio estimulados por la [[insulina|insulina]]. Sin insulina, el riñón entra en [[natriuresis|natriuresis]] y pierdes gramos de sodio muy rápido.',
-        'Como el agua siempre sigue a la sal para mantener la concentración, orinas mucho y baja el volumen de sangre. Si bebes solo agua sin minerales (especialmente agua de ósmosis), la tensión baja, las suprarrenales compensan soltando [[cortisol|cortisol]] y aparecen dolor de cabeza o mareos.',
-        'Además, las [[bhb|cetonas]] compiten brevemente con el ácido úrico en el riñón; mantener buena hidratación con sodio y citrato de potasio ayuda a equilibrarlo.'
-      ],
-      'PMID 1473613 (efecto antinatriurético directo de la insulina en el riñón).'
-    ],
-    suprarrenal:[
-      'Suprarrenales: energía y tensión de guardia',
-      'Dos gorritos sobre tus riñones que fabrican [[cortisol|cortisol]] y adrenalina para mantener estables la tensión y un mínimo de glucosa.',
-      'Sin comida entrando, alguien tiene que asegurar que el azúcar no caiga en picado. El cortisol empuja al hígado a fabricar glucosa nueva.',
-      'human',
-      [
-        'El [[cortisol|cortisol]] tiene mala fama, pero en picos fisiológicos es imprescindible: te despierta cada mañana y en ayunas ayuda al hígado a fabricar la poca glucosa que todavía necesitan los glóbulos rojos y parte del cerebro.',
-        '¿Cuándo se vuelve contraproducente? Si te falta sodio/agua, duermes mal o te estresas: el cortisol sube demasiado y puede estimular la degradación de proteína muscular para sacar glucosa.'
-      ]
-    ],
-    intestino:[
-      'Intestino: la frontera que se renueva',
-      'Desmonta la comida en glucosa, aminoácidos y grasas para pasarlos a la sangre. También envía hormonas de aviso al páncreas en cuanto nota alimento.',
-      'Su revestimiento interior se renueva por completo cada pocos días; por eso gasta muchísima energía digiriendo y nota enseguida el descanso.',
-      'mixed',
-      [
-        'Durante el ayuno el intestino deja de trabajar mecánicamente y reduce la inflamación local. Al volver a comer, sus células madre responden rápido a la llegada de nutrientes para reconstruir la mucosa.',
-        'Por eso la realimentación suave (caldo rico en glicina/glutamina antes que comidas pesadas o azucaradas) marca una gran diferencia en cómo sienta salir del ayuno.'
-      ]
-    ],
-    grasa:[
-      'Grasa: una despensa viva que habla',
-      'Almacena energía para semanas y fabrica [[leptina|leptina]], la hormona que avisa al cerebro de cuántas reservas tienes.',
-      'La [[insulina|insulina]] mantiene cerrada la enzima que vacía la grasa (lipasa). Cuando baja la insulina, el candado se abre y salen ácidos grasos a la sangre.',
-      'human',
-      [
-        'Tu tejido adiposo no es un trastero pasivo: es un órgano endocrino gigante. Cada célula de grasa guarda triglicéridos como gotas densas de energía.',
-        'Basta con que la [[insulina|insulina]] baje y suban [[glucagon|glucagón]], adrenalina y [[gh|GH]] para que rompa esos triglicéridos en ácidos grasos libres + glicerol: los ácidos grasos alimentan músculo e hígado (para hacer [[bhb|cetonas]]), y el glicerol le sirve al hígado para fabricar glucosa sin tocar músculo.'
-      ]
-    ],
-    musculo:[
-      'Músculo: el motor que conviene proteger',
-      'Con [[insulina|insulina]] abre sus puertas [[glut4|GLUT4]] y usa aminoácidos para crecer. En ayunas quema grasa y cetonas, y cierra la puerta al azúcar.',
-      'Al retirar sus puertas de glucosa en ayunas, el músculo cede el poco azúcar disponible al cerebro y a los glóbulos rojos.',
-      'human',
-      [
-        'Mucha gente teme perder músculo al instante si deja de comer. En realidad, una vez que suben las [[bhb|cetonas]] y la [[gh|GH]], el cuerpo activa un fuerte ahorro de nitrógeno (proteína) porque deshacer músculo para sacar energía sería evolutivamente suicida.',
-        'Mover el músculo suavemente (caminar, movilidad ligera) envía una señal mecánica clara de que sigue siendo útil.'
-      ]
-    ],
-    medula:[
-      'Médula ósea: la fábrica de sangre y defensas',
-      'En el interior de los huesos largos, las células madre producen glóbulos rojos y leucocitos sin descanso.',
-      'Fabricar células nuevas cuesta muchísima energía. Cuando cae el [[igf1|IGF-1]], las células madre bajan revoluciones y pasan a modo resistencia.',
-      'animal',
-      [
-        'En estudios célebres en ratones (Cheng/Longo, Cell Stem Cell 2014), ayunos prolongados que desplomaron [[igf1|IGF-1]] y la enzima PKA redujeron glóbulos blancos envejecidos y prepararon a las células madre hematopoyéticas para regenerar defensas nuevas al volver a comer.',
-        'Matiz honesto: en humanos se observa la bajada clara de IGF-1 tras 3–4 días, pero un «reseteo inmunitario completo» con plazos exactos todavía no está demostrado de forma concluyente en personas.'
-      ],
-      'PMID 24905167 (mecanismo IGF-1/PKA demostrado principalmente en ratones y ensayos piloto).'
-    ]
-  },
-  h:{
-    insulina:[
-      'Insulina: la llave del almacén',
-      'Abre músculo y grasa al azúcar, ordena al hígado guardar [[glucogeno|glucógeno]], cierra la salida de grasa y pide al riñón retener sal.',
-      'No entra en la célula: gira su cerradura exterior y eso manda subir las puertas [[glut4|GLUT4]] hasta la membrana.',
-      'human',
-      [
-        'Fíjate en la bandeja de abajo al seleccionarla: la [[insulina|insulina]] es la jefa de la fase de abundancia. Mientras está alta, frena al [[glucagon|glucagón]] y bloquea casi por completo la fabricación de [[bhb|cetonas]].',
-        'En cuanto pasa suficiente tiempo sin carbohidratos ni proteínas y cae su nivel, se desencadena en cascada casi todo lo que ves en el modo «Al ayunar».'
-      ]
-    ],
-    glucagon:[
-      'Glucagón: el abre-despensas',
-      'Avisa al hígado para que suelte [[glucogeno|glucógeno]], fabrique glucosa nueva si hace falta y active la producción de [[bhb|cetonas]].',
-      'Es el espejo exacto de la [[insulina|insulina]]. Entre las dos mantienen tu glucosa en un margen estrechísimo día y noche.',
-      'human',
-      [
-        'Sin [[glucagon|glucagón]], te desmayarías pocas horas después de cenar. En cuanto la insulina baja, las células alfa del páncreas liberan glucagón directamente hacia la vena que entra en el hígado.',
-        'Su relación con la insulina (ratio insulina/glucagón) es el interruptor químico real que decide si el hígado almacena grasa o fabrica cetonas.'
-      ]
-    ],
-    leptina:[
-      'Leptina: «hay reservas suficientes»',
-      'Sale del tejido graso hacia el cerebro para decirle que la despensa está llena y puede mantener alto el gasto y la tiroides.',
-      'Al ayunar cae rápido en 24–48 h, mucho antes de que baje tu grasa real: el cerebro interpreta escasez y ajusta apetito y termostato.',
-      'human',
-      [
-        'La [[leptina|leptina]] no solo mide cuánta grasa tienes, sino si está entrando energía hoy. Por eso al ayunar cae enseguida, y esa caída avisa al hipotálamo para bajar un poco la [[t3|T3]] y ahorrar calor.'
-      ]
-    ],
-    grelina:[
-      'Grelina: «toca comer» (y pide GH)',
-      'Nace en el estómago vacío, despierta el hambre en oleadas horarias y estimula a la hipófisis a soltar [[gh|GH]].',
-      'Resuelve dos cosas a la vez: te empuja a buscar comida (vía [[orexina|orexina]]) y, mientras no llega, la GH moviliza grasa para aguantar.',
-      'human',
-      [
-        'Es el motivo por el que pasar una ola de hambre con un vaso de agua con sal funciona tan bien: el pico de [[grelina|grelina]] dura 30–60 minutos y luego cae aunque no hayas comido nada.'
-      ]
-    ],
-    igf1:[
-      'IGF-1: la orden de construir tejido',
-      'La fabrica el hígado cuando recibe [[gh|GH]] y además detecta comida suficiente. Enciende [[mtorc1|mTORC1]] igual que la insulina.',
-      'En ayunas el hígado se vuelve «sordo» a la GH y deja de fabricar IGF-1: no tiene sentido levantar edificios nuevos si no entran ladrillos.',
-      'human',
-      [
-        'Esta desconexión entre [[gh|GH]] alta e [[igf1|IGF-1]] bajo en ayunas es fascinante: como IGF-1 es quien normalmente frena a la hipófisis, al caer IGF-1 la hipófisis suelta aún más GH (que quema grasa y protege músculo) mientras las células se ponen en modo mantenimiento.'
-      ]
-    ],
-    gh:[
-      'GH: el escudo del músculo en ayunas',
-      'La hormona del crecimiento sale en pulsos desde la hipófisis. Sin comida, su papel cambia: moviliza grasa y ayuda a conservar masa muscular.',
-      'Normalmente el [[igf1|IGF-1]] la mantiene frenada. Cuando baja el IGF-1 al ayunar, se quita el freno y la GH se multiplica.',
-      'human',
-      [
-        'También se nota un detalle curioso: la [[gh|GH]] reduce temporalmente la sensibilidad a la insulina en el músculo para que ese músculo prefiera quemar ácidos grasos y deje la glucosa intacta para el cerebro.'
-      ]
-    ],
-    t3:[
-      'T3: el acelerador y la calefacción',
-      'Es la forma activa de la hormona tiroidea. Entra hasta el núcleo celular y marca el ritmo de gasto energético y calor corporal.',
-      'Como actúa cambiando qué genes se leen en el núcleo, sus cambios tardan días en notarse y días en revertirse al comer.',
-      'human',
-      [
-        'Cuando falta energía durante varios días, el hígado frena la conversión de T4 en [[t3|T3]] para reducir el gasto basal y estirar tus reservas. Al volver a comer, el termostato vuelve a subir.'
-      ]
-    ],
-    cortisol:[
-      'Cortisol: el turno de noche',
-      'Mantiene la glucosa mínima y la tensión arterial cuando llevas horas sin comer. También marca tu pico natural de energía al amanecer.',
-      'Hace lo opuesto a la insulina: moviliza energía. En dosis fisiológicas ayuda; disparado por deshidratación o falta de sal desgasta.',
-      'human',
-      [
-        'Si durante un ayuno pierdes mucho sodio por [[natriuresis|natriuresis]] y baja tu volumen sanguíneo, el cuerpo compensa subiendo [[cortisol|cortisol]] y adrenalina. Reponer agua y electrolitos mantiene el cortisol mucho más sereno.'
-      ]
-    ],
-    bhb:[
-      'Cetonas (BHB): combustible limpio y señal',
-      'El hígado las fabrica a partir de tu grasa. El beta-hidroxibutirato alimenta cerebro, corazón y músculo y además envía mensajes celulares.',
-      'Rinde mucho [[atp|ATP]] por cada unidad de oxígeno y calma el apetito; en laboratorio también frena la alarma inflamatoria [[bdnf|NLRP3]].',
-      'mixed',
-      [
-        'El [[bhb|BHB]] cumple un doble papel: como combustible atraviesa la barrera del cerebro y ahorra proteína muscular; como molécula señalizadora modula enzimas epigenéticas (HDAC), favorece [[bdnf|BDNF]] e inhibe el inflamasoma NLRP3 en modelos experimentales.',
-        'Su aumento en sangre y uso cerebral está 100 % demostrado en humanos; el alcance exacto de sus efectos sobre BDNF y NLRP3 en personas sanas sigue en estudio.'
-      ],
-      'PMID 25686106 (BHB bloquea NLRP3 en macrófagos/ratón) · PMID 27253067 (BHB y BDNF).'
-    ],
-    orexina:[
-      'Orexina: el foco mental en ayunas',
-      'La producen neuronas del hipotálamo dentro del propio cerebro. Mantiene la vigilia, la claridad mental y las ganas de moverte.',
-      'La glucosa alta y la [[leptina|leptina]] la adormecen (la famosa modorra tras comer); la glucosa baja y la [[grelina|grelina]] la despiertan.',
-      'human',
-      [
-        'A diferencia de las demás hormonas de esta bandeja, la [[orexina|orexina]] no viaja por la sangre a todo el cuerpo: actúa como neurotransmisor dentro del cerebro.',
-        'Explica por qué mucha gente siente la mente más despierta a partir del segundo día sin comer, y también por qué a veces cuesta un poco más conciliar el sueño si el cortisol o la adrenalina están altos.'
-      ],
-      'Actúa principalmente dentro del sistema nervioso central, no en sangre periférica.'
-    ]
-  },
-  c:{
-    receptor:[
-      'Receptor de insulina: la cerradura',
-      'Sobresale en la membrana exterior. Cuando encaja la [[insulina|insulina]], cambia de forma y envía una cascada química hacia el interior.',
-      'Cada receptor reconoce una sola llave. Así una hormona puede circular por toda la sangre y activar únicamente a las células que toca.',
-      'human',
-      [
-        'La hormona nunca necesita atravesar la pared de la célula: basta con que encaje un instante en su cerradura para disparar un relé de proteínas internas que moviliza las puertas [[glut4|GLUT4]] y avisa a [[mtorc1|mTORC1]].'
-      ]
-    ],
-    glut4:[
-      'Puerta GLUT4: entrada del azúcar',
-      'Transportador exclusivo de glucosa. Con [[insulina|insulina]] sube a la membrana y se abre; sin insulina se guarda dentro de la célula.',
-      'Que el músculo cierre GLUT4 en ayunas es brillante: deja libre la poca glucosa de la sangre para el cerebro y los glóbulos rojos.',
-      'human',
-      [
-        'Curiosidad: el ejercicio físico también puede llevar [[glut4|GLUT4]] a la membrana sin necesitar insulina, porque la propia contracción muscular activa [[ampk|AMPK]].'
-      ]
-    ],
-    puerta_grasa:[
-      'Puerta de grasa y cetonas (BHB)',
-      'Transportadores independientes (como CD36 y MCT) por donde entran ácidos grasos y [[bhb|cetonas BHB]] directos hacia la mitocondria.',
-      'No dependen de la [[insulina|insulina]]: cuanto más baja está la insulina, más combustible lipídico circula y entra por aquí.',
-      'human',
-      [
-        'Así es como tu célula cambia de combustible sin quedarse nunca a cero: cierra la compuerta de glucosa ([[glut4|GLUT4]]) y abre el carril de ácidos grasos y [[bhb|BHB]].'
-      ]
-    ],
-    mtor:[
-      'mTORC1: el jefe de obra',
-      'Con señal de [[insulina|insulina]] / [[igf1|IGF-1]] más aminoácidos reales, inclina el balancín a la izquierda y ordena fabricar proteínas.',
-      'Necesita los dos permisos a la vez (orden + ladrillos). Mientras está encendido, mantiene frenada la [[autofagia|autofagia]].',
-      'human',
-      [
-        '¿Por qué tomar proteína (o aminoácidos como leucina) rompe el modo limpieza? Porque los aminoácidos activan directamente a [[mtorc1|mTORC1]], inclinando el balancín hacia construir y apagando la maquinaria de reciclaje.'
-      ]
-    ],
-    ampk:[
-      'AMPK: el sensor de batería baja',
-      'Detecta que han subido las pilas gastadas ([[atp|AMP]]) frente a las cargadas (ATP). Inclina el balancín a la derecha: ahorra y repara.',
-      'Funciona como un piloto rojo automático: frena a [[mtorc1|mTORC1]], activa la quema de grasa y da luz verde a la [[autofagia|autofagia]].',
-      'human',
-      [
-        '[[atp|AMP]] y ATP compiten físicamente por el mismo hueco dentro de la proteína [[ampk|AMPK]]. Cuando el ratio AMP/ATP sube, el AMP gana sitio, cambia la forma de AMPK y dispara todo el programa de eficiencia energética.',
-        'Matiz científico: en músculo humano en reposo, el grado de activación de AMPK al ayunar varía mucho entre personas y tejidos.'
-      ]
-    ],
-    mito:[
-      'Mitocondria: la central eléctrica',
-      'Quema glucosa, ácidos grasos o [[bhb|cetonas]] con el oxígeno que respiras para recargar tus pilas de [[atp|ATP]].',
-      'Al quemar combustible bombea protones a un lado de su membrana interior; al volver, hacen girar una micro-turbina que recarga cada pila.',
-      'human',
-      [
-        'Cada célula muscular o cardíaca tiene cientos o miles de mitocondrias. Con los años algunas se dañan, producen menos [[atp|ATP]] y sueltan más radicales libres.',
-        'La combinación de [[mitofagia|mitofagia]] (retirar las viejas en ayunas) y biogénesis (fabricar nuevas al recuperarte) renueva la flota energética.'
-      ]
-    ],
-    atp:[
-      'ATP y AMP: las pilas recargables',
-      'El [[atp|ATP]] tiene 3 fosfatos cargados. Al soltar uno hace trabajo celular y queda ADP; la mitocondria vuelve a recargarlo.',
-      'Si falta ATP, la célula junta dos ADP para sacar 1 ATP y 1 AMP. Así, una caída pequeña de ATP dispara muchísimo el AMP y avisa rápido a [[ampk|AMPK]].',
-      'human',
-      [
-        'Tu cuerpo recicla aproximadamente su propio peso en [[atp|ATP]] cada día. Ese truco matemático (2 ADP → 1 ATP + 1 AMP) actúa como un amplificador de alarma: mucho antes de que la célula corra peligro real, el AMP ya ha avisado a [[ampk|AMPK]].'
-      ]
-    ],
-    autofagia:[
-      'Autofagia y Mitofagia: el reciclaje',
-      'Una bolsa de doble membrana (autofagosoma) rodea proteínas defectuosas y mitocondrias viejas ([[mitofagia|mitofagia]]) para desmontarlas.',
-      '[[mtorc1|mTORC1]] la tenía frenada; al apagarse suelta el freno y [[ampk|AMPK]] acelera el montaje de estas bolsas limpiadoras.',
-      'mixed',
-      [
-        'Una mitocondria agrietada consume oxígeno mal y genera chispas oxidativas que irritan la célula. Envolverla y reciclarla devuelve aminoácidos limpios y deja espacio para mitocondrias sanas.',
-        'En humanos se han medido marcadores de autofagia en músculo y sangre tras 48–72 h de ayuno, aunque todavía no existe un reloj universal que diga la hora exacta de pico para cada persona.'
-      ]
-    ],
-    lisosoma:[
-      'Lisosoma: el taller de desmontaje',
-      'Vesícula ácida llena de enzimas trituradoras. Se acerca, se fusiona con el autofagosoma y convierte los desechos en piezas reutilizables.',
-      'Sus enzimas solo trabajan en medio ácido. Si alguna escapara al resto de la célula (pH neutro), se apagaría al instante: seguro anti-autodestrucción.',
-      'human',
-      [
-        'Sin el [[lisosoma|lisosoma]], las bolsas de [[autofagia|autofagia]] se acumularían llenas de basura. Al fusionarse forman un autolisosoma que devuelve aminoácidos y ácidos grasos limpios listos para usar como energía o ladrillos nuevos.'
-      ]
-    ],
-    nucleo:[
-      'Núcleo: el libro de recetas (ADN)',
-      'Guarda tu ADN. Las señales hormonales ([[t3|T3]], [[cortisol|cortisol]], [[bhb|BHB]], [[ampk|AMPK]]) deciden qué capítulos se leen en cada fase.',
-      'Todas tus células comparten casi el mismo libro; lo que cambia es si hoy abren el capítulo «crecer» o el capítulo «resistir y reparar».',
-      'mixed',
-      [
-        'En ayunas se activan factores de transcripción de resistencia al estrés (como FOXO y PGC-1α) que aumentan defensas antioxidantes y preparan la fabricación de nuevas mitocondrias cuando vuelva la comida.'
-      ]
-    ],
-    proteina:[
-      'Ribosoma y proteínas: la cadena de montaje',
-      'Con [[mtorc1|mTORC1]] encendido, el ribosoma ensambla aminoácidos en cadenas de proteína. En reparación, la autofagia suelta piezas reutilizables.',
-      'Son exactamente los mismos ladrillos: en limpieza se desensamblan las piezas estropeadas y, al volver a comer, se construye tejido nuevo.',
-      'human',
-      [
-        'Por eso el ciclo completo tiene dos mitades inseparables: el ayuno limpia y recicla piezas viejas; la realimentación con buena proteína enciende el ribosoma y levanta estructuras nuevas.'
-      ]
-    ]
-  }
-};
+const T={"fed":["Abundancia: guardar energía y construir tejido","Al entrar comida en el intestino, sube el azúcar en sangre y el páncreas reparte [[insulina|insulina]] por todo el cuerpo. Todos los órganos reciben la misma señal coordinada: hay energía de sobra, rellena depósitos y enciende la fábrica de proteínas.","Tus órganos están separados y no se ven entre sí: se coordinan soltando hormonas a la sangre. Aunque todas las células ven pasar las mismas moléculas, solo responde la que tiene la cerradura exacta para cada mensaje.","human",[["Cómo ocurre paso a paso","En cuanto masticas y el alimento llega al intestino delgado, los carbohidratos se trocean en glucosa y las proteínas en aminoácidos, cruzando hacia la sangre en cuestión de minutos. Las células beta del páncreas miden esa subida de glucosa segundo a segundo y liberan [[insulina|insulina]] como respuesta proporcional. Al mismo tiempo, las células de grasa detectan que está entrando energía nueva y mantienen alta la [[leptina|leptina]], mientras el hígado combina nutrientes con la señal de la hipófisis para fabricar [[igf1|IGF-1]]."],["El efecto dominó en cada órgano","Una sola hormona —la [[insulina|insulina]]— orquesta cinco respuestas simultáneas para que no se desperdicie nada: al músculo le abre puertas [[glut4|GLUT4]] y enciende [[mtorc1|mTORC1]] para construir fibra; al hígado le ordena empaquetar azúcar como [[glucogeno|glucógeno]] y frenar cualquier fabricación de glucosa; a la grasa le echa el candado químico (inhibe la lipasa) para que guarde en lugar de soltar; y al riñón le manda recuperar sodio y agua."],["Por qué no puede limpiar a la vez","Dentro de cada célula existe un balancín físico entre construir ([[mtorc1|mTORC1]]) y reciclar ([[ampk|AMPK]]). Tener encendidos ambos programas a la vez sería absurdo: estarías fabricando proteínas nuevas mientras el [[lisosoma|lisosoma]] las desmonta. Por eso, mientras haya insulina y aminoácidos entrando con frecuencia, la obra sigue en marcha y la limpieza profunda queda en mínimos de mantenimiento."],["Cómo lo notas en tu cuerpo","Tras una comida completa sube ligeramente el calor corporal (efecto térmico de la digestión y buena conversión a [[t3|T3]]), las reservas musculares se llenan con agua y glucógeno, y si la comida fue rica en carbohidratos suele aparecer algo de pesadez o sueño porque la glucosa alta apaga las neuronas de [[orexina|orexina]] del cerebro."]],"Consejo: pulsa cualquier palabra con subrayado punteado para ver su definición sin perder el hilo."],"fast":["Reparación: abrir la despensa de grasa y activar la limpieza","Sin comida nueva durante horas, la [[insulina|insulina]] cae en picado y toman el mando sus hormonas opuestas: [[glucagon|glucagón]], [[gh|GH]], [[cortisol|cortisol]] y [[bhb|cetonas BHB]]. Tu metabolismo cambia de combustible y las células pasan de construir a reciclar.","Cuando deja de entrar energía desde fuera, el cuerpo no entra en pánico: simplemente cambia de programa. Frena las obras caras, quema tu batería de grasa y aprovecha la pausa para retirar piezas viejas y mitocondrias gastadas.","mixed",[["Por qué todo arranca al caer la insulina","La [[insulina|insulina]] funcionaba como un freno pisado sobre casi todo el sistema de reservas. En cuanto baja de cierto umbral, ese freno se suelta en cadena: el páncreas despierta al [[glucagon|glucagón]], el hígado vacía su [[glucogeno|glucógeno]], el riñón deja de retener tanta sal ([[natriuresis|natriuresis]]) y las células de grasa abren su despensa soltando ácidos grasos a la sangre."],["El relevo de combustible (de azúcar a cetonas)","Cuando al hígado le llega una avalancha de ácidos grasos y ya no le queda glucógeno, sus mitocondrias los trocean tan rápido que transforman el excedente en [[bhb|cetonas BHB]]. Como el cerebro no puede quemar grasas grandes directamente, el BHB cruza su barrera protectora y cubre gran parte de su energía, evitando que el cuerpo tenga que destruir tu músculo para sacar azúcar."],["El giro dentro de la célula","Sin insulina ni aminoácidos entrando, [[mtorc1|mTORC1]] se apaga y suelta el bloqueo sobre la [[autofagia|autofagia]]. Al mismo tiempo, pequeños descensos en las pilas de [[atp|ATP]] elevan el AMP, inclinando el balancín hacia [[ampk|AMPK]]. Las bolsas de doble membrana envuelven proteínas dañadas y mitocondrias viejas ([[mitofagia|mitofagia]]) para que el [[lisosoma|lisosoma]] las convierta en ladrillos reutilizables."],["Qué está probado y qué sigue en estudio","El cambio hormonal (caída de insulina, subida de glucagón, GH y cetonas, natriuresis, ahorro de proteína y bajada reversible de T3) es fisiología humana muy sólida. En cambio, el momento exacto del pico de autofagia en cada órgano humano y el alcance real del «reseteo» inmune provienen en parte de estudios en animales y marcadores indirectos en personas."]],"Pasa a la pestaña «La historia» arriba para ver caer cada ficha de este dominó hora a hora."],"o":{"cerebro":["Cerebro: el centro de mando que lee tu energía","A través del hipotálamo, tu cerebro lee constantemente en la sangre cuánta glucosa, [[leptina|leptina]], [[grelina|grelina]] y [[bhb|cetonas]] circulan. Con eso decide si tienes hambre, cuánta energía gastar y si toca estar alerta o relajado.","El cerebro pesa solo un 2 % del cuerpo pero consume cerca del 20 % de tu energía. Como las grasas largas casi no cruzan su barrera protectora, las cetonas son el salvavidas que evita deshacer músculo para fabricar azúcar.","human",[["Por qué no puede quemar grasa directamente","Las neuronas están protegidas por la barrera hematoencefálica, un filtro muy exigente que bloquea moléculas grandes o peligrosas. Los ácidos grasos viajan por la sangre pegados a proteínas grandes (albúmina) y cruzan demasiado despacio como para sostener el altísimo consumo eléctrico del cerebro; además, quemarlos directamente en neuronas genera demasiado estrés oxidativo."],["El truco de las cetonas (BHB)","Cuando ayunas más de 24–48 h, el hígado convierte esos ácidos grasos en [[bhb|BHB]], una molécula pequeña y soluble en agua que entra directo en las neuronas por transportadores específicos (MCT). En pocos días las cetonas cubren entre el 50 % y el 70 % de la energía cerebral, reduciendo drásticamente la glucosa que el hígado necesita fabricar."],["Por qué despeja la mente en vez de adormecerte","Dentro del hipotálamo viven neuronas de [[orexina|orexina]]. Cuando sube mucho la glucosa tras comer, esas neuronas se frenan (la típica modorra post-comida). En ayunas, la glucosa baja y la [[grelina|grelina]] las despiertan: evolutivamente, un animal hambriento necesita lucidez y atención para encontrar comida, no quedarse dormido."],["Matiz científico (BDNF y NLRP3)","En modelos animales y celulares, el BHB aumenta [[bdnf|BDNF]] (proteína de plasticidad neuronal) y calma vías inflamatorias como NLRP3. En humanos se reporta a menudo mayor foco subjetivo, pero los cambios directos en BDNF cerebral humano todavía se siguen investigando."]]],"hipofisis":["Hipófisis: la antena que traduce electricidad en hormonas","Esta glándula del tamaño de un guisante cuelga justo debajo del cerebro. Recibe órdenes eléctricas y químicas del hipotálamo y las convierte en hormonas maestras que gobiernan la tiroides, las suprarrenales y la liberación de [[gh|GH]].","El cerebro se comunica con impulsos nerviosos rápidos, pero tus órganos lejanos solo entienden mensajes químicos que viajan en la sangre. La hipófisis es la traductora oficial entre ambos mundos.","human",[["Por qué dispara la GH al dejar de comer","En estado normal (al comer), la hipófisis suelta pequeños pulsos de [[gh|GH]] que llegan al hígado; este responde fabricando [[igf1|IGF-1]], y ese propio IGF-1 vuelve al cerebro para frenar a la hipófisis (un bucle de control clásico). Cuando ayunas, el hígado deja de fabricar IGF-1 porque faltan nutrientes. Al desaparecer ese freno —y sumarse el empujón de la [[grelina|grelina]] desde el estómago— la hipófisis multiplica los pulsos de GH."],["El efecto dominó en el cuerpo","Esa oleada de [[gh|GH]] en ayunas no hace crecer hueso ni músculo (sin IGF-1 ni aminoácidos no hay obra), pero tiene dos misiones vitales: estimula a la grasa para que libere más ácidos grasos y reduce la degradación de proteínas musculares."],["Su papel en tiroides y suprarrenales","La hipófisis también regula el eje del estrés (liberando ACTH hacia las suprarrenales para modular el [[cortisol|cortisol]]) y el eje tiroideo (TSH hacia la tiroides), ajustando todo el gasto corporal según las señales de [[leptina|leptina]] y energía disponible."]]],"tiroides":["Tiroides: el termostato de velocidad y calor","Con forma de mariposa abrazando la tráquea, regula a qué velocidad queman combustible casi todas las células del cuerpo. Produce principalmente T4 (forma de reserva), que luego el hígado y los tejidos activan en [[t3|T3]].","Si llevas varios días sin ingresar calorías, mantener la calefacción al máximo agotaría tus reservas antes de tiempo. El cuerpo baja suavemente la conversión a T3 para entrar en modo ahorro reversible.","human",[["Por qué se frena la T3 aunque la tiroides esté sana","La glándula tiroides suelta sobre todo T4, que es casi inactiva hasta que una enzima del hígado (desyodasa) le quita un átomo de yodo para transformarla en [[t3|T3]] activa. Cuando caen la [[insulina|insulina]] y la [[leptina|leptina]] durante varios días, esa enzima baja el ritmo y parte de la T4 se desvía a T3 inversa (inactiva)."],["Qué ocurre dentro de cada célula","A diferencia de la insulina, la [[t3|T3]] cruza hasta el propio núcleo de la célula y regula genes que deciden cuánta energía se disipa como calor en las mitocondrias y cuántas bombas celulares trabajan a la vez. Como cambia la lectura de genes, su bajada tarda 2–3 días en notarse y unos días en remontar."],["Cómo lo notas en la práctica","Es la explicación directa de por qué hacia el día 3 o 4 de ayuno mucha gente nota manos y pies fríos o un pulso en reposo algo más tranquilo. No significa daño tiroideo: es una adaptación fisiológica clásica que se revierte rápidamente al volver a comer."]]],"higado":["Hígado: la gran refinería y central logística","Es el único órgano capaz de gestionar a la vez azúcar, grasa y proteínas para todo el organismo. Al comer guarda [[glucogeno|glucógeno]] y fabrica [[igf1|IGF-1]]; en ayunas primero reparte ese azúcar y después convierte ácidos grasos en [[bhb|cetonas]].","Toda la sangre cargada de nutrientes del intestino —y toda la insulina y glucagón del páncreas— pasa primero por el hígado a través de la vena porta. Por eso siempre es el primero en enterarse de qué toca hacer.","human",[["Fase 1: el depósito rápido de glucógeno","Cuando comes, la [[insulina|insulina]] ordena al hígado absorber glucosa y encadenarla en [[glucogeno|glucógeno]] (unos 80–100 g). Cuando dejas de comer y sube el [[glucagon|glucagón]], el hígado va soltando esa glucosa gota a gota a la sangre durante unas 16–24 horas (menos si vienes de días bajos en carbohidratos) para que tu glucemia nunca se desplome."],["Fase 2: por qué fabrica cetonas al vaciarse","Cuando el glucógeno se acaba y la grasa corporal le envía una gran cantidad de ácidos grasos, las mitocondrias del hígado los rompen en bloques de 2 carbonos (acetil-CoA). Como falta un intermediario derivado de la glucosa para quemar todos esos bloques ahí mismo, el hígado los ensambla en [[bhb|cetonas BHB]] y las exporta por la sangre a cerebro, corazón y músculo."],["Fase 3: la poca glucosa que todavía hace falta","Incluso en cetosis profunda, los glóbulos rojos (que no tienen mitocondrias) y una pequeña parte del cerebro siguen necesitando glucosa. El hígado la fabrica nueva (gluconeogénesis) aprovechando sobre todo el glicerol que sobra al romper tu grasa y el lactato reciclado, tocando el mínimo posible de proteína."],["Su papel hormonal oculto","Además de combustible, el hígado controla dos mandos clave: deja de fabricar [[igf1|IGF-1]] cuando ayunas (disparando la [[gh|GH]] protectora) y reduce la conversión de T4 en [[t3|T3]] para ahorrar energía."]]],"estomago":["Estómago: digestión y reloj biológico del hambre","Más allá de mezclar la comida con ácido y enzimas, la pared del estómago es un órgano endocrino: cuando está vacío fabrica [[grelina|grelina]] para avisar al cerebro; cuando se llena y se estira, corta la señal.","La grelina no sube sin freno cuanto más tiempo pasas sin comer: sigue un patrón aprendido por horarios. Por eso el hambre llega en oleadas temporales y desaparece aunque no comas.","human",[["Por qué el hambre viene en olas y no crece infinito","Tu cerebro asocia tus horarios habituales (desayuno, comida, cena) con la llegada de energía y prepara al estómago liberando un pico de [[grelina|grelina]] justo antes de esas horas. Si no comes, ese pico dura entre 30 y 60 minutos y cae solo, porque el organismo interpreta que no hay comida disponible y pasa a tirar de reservas internas."],["El doble efecto de la grelina en el cerebro","Cuando la [[grelina|grelina]] llega al hipotálamo y a la hipófisis hace dos cosas a la vez: activa neuronas del apetito y de [[orexina|orexina]] (para mantenerte despierto buscando alimento) y dispara pulsos de [[gh|GH]] para movilizar grasa mientras no llega comida."],["Qué pasa cuando suben las cetonas","A partir del día 2–3 de ayuno, el aumento de [[bhb|BHB]] en sangre frena directamente los picos de grelina. Por eso mucha gente se sorprende de tener mucho más apetito la primera tarde que el tercer día completo."],["Limpieza mecánica entre comidas","Cuando pasan horas sin digerir, el estómago y el intestino activan el «complejo motor migratorio»: ondas rítmicas de contracción (los rugidos de tripa) que barren restos y bacterias fuera del intestino delgado."]]],"pancreas":["Páncreas: el director de orquesta metabólico","Mide la concentración de glucosa en sangre de forma continua y decide cuál de los dos programas gobierna tu cuerpo: lanza [[insulina|insulina]] cuando hay nutrientes sobrantes o [[glucagon|glucagón]] cuando toca sacar reservas.","Las células que fabrican insulina (beta) y las que fabrican glucagón (alfa) viven pegadas en los mismos islotes. La insulina frena directamente a sus vecinas, garantizando que nunca den órdenes contradictorias a la vez.","human",[["Cómo sabe exactamente cuándo cambiar de marcha","Las células beta del páncreas tienen sensores directos de glucosa: cuando entra glucosa en ellas, suben su propio [[atp|ATP]], cierran canales de potasio y eso abre la salida de gránulos de [[insulina|insulina]] hacia la sangre. No necesita esperar órdenes del cerebro: responde en minutos directamente al azúcar y a ciertos aminoácidos."],["El ratio insulina/glucagón lo decide todo","Más que un número aislado, lo que el hígado «escucha» es la proporción entre [[insulina|insulina]] y [[glucagon|glucagón]]. Al comer gana por goleada la insulina (modo almacén y construcción). A las pocas horas de ayuno la insulina cae y el glucagón sube sin el freno de sus vecinas, invirtiendo toda la maquinaria hepática hacia la quema de glucógeno y luego de grasa."],["Por qué una sola comida o bebida con calorías lo reinicia","Incluso una dosis moderada de azúcar o proteína (por ejemplo, batidos o electrolitos con maltodextrina) vuelve a disparar la [[insulina|insulina]], apaga el [[glucagon|glucagón]] y pausa temporalmente la producción de cetonas y la caída de [[mtorc1|mTORC1]]."]]],"rinon":["Riñón: el guardián de la sal, el agua y los minerales","Filtra todo el volumen de tu sangre decenas de veces al día y ajusta al milímetro cuánta agua, sodio, potasio, magnesio y ácido úrico recupera o expulsa por la orina.","La [[insulina|insulina]] da una orden directa al riñón para retener sodio. Al caer la insulina en ayunas esa orden se apaga: el sodio se escapa por la orina ([[natriuresis|natriuresis]]) y arrastra agua detrás por pura ósmosis.","human",[["Por qué pierdes tanta sal y agua al empezar a ayunar","En los túbulos del riñón existen bombas microscópicas que recuperan sodio de la orina antes de que salga. La [[insulina|insulina]] mantiene esas bombas trabajando a buen ritmo. Cuando la insulina cae (tanto en dieta keto como en ayuno), las bombas bajan su actividad y pierdes varios gramos de sodio al día. Como el agua siempre se mueve hacia donde hay más sal (ósmosis), orinas mucho y bajas 1–2 kg muy rápido que son sobre todo agua y glucógeno."],["El efecto dominó si no repones electrolitos","Al perder sodio y agua baja el volumen de sangre circulante y desciende un poco la tensión arterial. Si bebes solo agua pura sin minerales (sobre todo agua de ósmosis con 0 mineralización), diluyes aún más el sodio restante: el riñón intenta compensar soltando potasio para retener sodio, y las suprarrenales disparan [[cortisol|cortisol]] y adrenalina para subir la tensión."],["Cómo lo notas en la práctica","Casi todos los «síntomas del ayuno» de las primeras 48 horas —dolor de cabeza, mareo al levantarte rápido, debilidad muscular, calambres o palpitaciones— no son falta de azúcar, sino bajada de sodio, potasio y volumen sanguíneo. Reponer agua con sodio, citrato de potasio y magnesio suele cortar estos síntomas de raíz."],["El detalle del ácido úrico y las cetonas","Las [[bhb|cetonas]] y el ácido úrico comparten transportadores de salida en el riñón; por eso durante varios días de ayuno el ácido úrico en sangre sube temporalmente. Mantener buena hidratación y usar citrato de potasio (que alcaliniza suavemente la orina) ayuda al riñón a manejarlo mejor."]],"PMID 1473613 (efecto antinatriurético directo de la insulina en los túbulos renales)."],"suprarrenal":["Suprarrenales: guardia de tensión y energía de reserva","Son dos pequeñas glándulas posadas como gorros sobre los riñones. Su corteza fabrica [[cortisol|cortisol]] y aldosterona (que regula sal y tensión), y su interior produce adrenalina y noradrenalina.","Cuando llevas muchas horas sin comer, alguien debe garantizar que la tensión arterial no caiga y que el hígado siga fabricando la mínima glucosa imprescindible. Ese turno de guardia lo cubren las suprarrenales.","human",[["Por qué sube el cortisol ligeramente en ayunas","Al faltar glucosa entrando desde el intestino, el eje hipotálamo-hipófisis-suprarrenal eleva suavemente el [[cortisol|cortisol]]. Su trabajo ahí es constructivo: avisa al hígado para mantener activa la fabricación de glucosa de emergencia (a partir de glicerol y lactato) y ayuda a movilizar ácidos grasos junto con la adrenalina."],["La conexión oculta entre sal, adrenalina y sueño","Si el riñón pierde mucho sodio por [[natriuresis|natriuresis]] y no lo repones, las suprarrenales tienen que trabajar el doble: suben aldosterona, noradrenalina y [[cortisol|cortisol]] para apretar los vasos sanguíneos y que no te marees. Esa activación extra es la que a menudo provoca nerviosismo, pulso acelerado o dificultad para dormir profundamente en el día 2–3."],["Cómo mantenerlas tranquilas","Hidratarte bien con electrolitos (sodio, potasio, magnesio), evitar entrenamientos extenuantes y reducir el estrés externo permite que el cortisol haga solo su pico fisiológico natural de la mañana sin desgastar masa muscular."]]],"intestino":["Intestino: la frontera que absorbe y se renueva","Desmonta lo que comes en glucosa, aminoácidos y grasas, absorbe minerales y aloja billones de bacterias. Además fabrica hormonas intestinales (incretinas) que avisan al páncreas antes siquiera de que el azúcar suba en sangre.","El revestimiento interior del intestino es uno de los tejidos más activos del cuerpo: se renueva por completo cada 3 a 5 días y consume muchísima energía digiriendo cada comida.","mixed",[["Qué cambia cuando deja de entrar comida","Al pausar la digestión durante días, baja el flujo sanguíneo digestivo, cesa el roce mecánico continuo y el intestino entra en reposo relativo. También cambia temporalmente la composición de la microbiota (las bacterias que viven de la fibra y azúcares reducen su ritmo mientras crecen especies adaptadas al moco intestinal)."],["El descanso y la ola de renovación al volver a comer","Investigaciones recientes en modelos animales (como el estudio del MIT en Nature 2024) mostraron algo fascinante: el pico más fuerte de proliferación de las células madre intestinales no ocurre en medio del ayuno, sino justo al reintroducir la comida, cuando vuelve a encenderse [[mtorc1|mTORC1]] con aminoácidos disponibles."],["Por qué importa tanto cómo rompes el ayuno","Tras varios días en reposo, la producción de enzimas digestivas y bilis está al mínimo. Si vuelves de golpe con una comida enorme, pesada o cargada de azúcar, el intestino puede responder con diarrea, hinchazón o malestar. Empezar con un caldo mineral templado (rico en glicina y glutamina) y pequeñas porciones de proteína limpia despierta suavemente la mucosa."]]],"grasa":["Grasa: una batería gigante y órgano endocrino vivo","Guarda decenas de miles de calorías en forma de triglicéridos —suficientes para semanas— y además fabrica [[leptina|leptina]] y otras señales que informan al cerebro sobre tu estado energético.","Mientras la [[insulina|insulina]] está alta, bloquea la enzima que abre las células de grasa. En cuanto cae la insulina, el candado se abre de par en par y los ácidos grasos salen a alimentar a casi todo el cuerpo.","human",[["Cómo funciona el candado químico de la grasa","Dentro de cada adipocito (célula de grasa) existe una enzima clave llamada lipasa sensible a hormonas, encargada de partir los triglicéridos guardados para que puedan salir a la sangre. La [[insulina|insulina]] apaga esa enzima casi al instante. Cuando ayunas, cae la insulina y suben [[glucagon|glucagón]], noradrenalina y [[gh|GH]]: tres llaves que abren esa salida al máximo."],["Dos regalos que salen de cada gota de grasa","Al romperse un triglicérido libera dos cosas útiles: tres cadenas de ácidos grasos libres (que queman directamente tus músculos y corazón, y que el hígado convierte en [[bhb|cetonas BHB]]) y una molécula de glicerol (que el hígado usa para fabricar la poquita glucosa que aún necesitan los glóbulos rojos)."],["Por qué cae la leptina mucho antes de adelgazar","Las células de grasa ajustan su producción de [[leptina|leptina]] según el flujo de glucosa entrando en ellas, no solo según su tamaño. Por eso a las 24–48 h de ayuno la leptina ya cae a la mitad, avisando al cerebro para optimizar el gasto energético."]]],"musculo":["Músculo: tu mayor consumidor de energía y reserva estructural","Representa una parte enorme de tu masa corporal. Al comer abre sus puertas [[glut4|GLUT4]] para captar azúcar y usa aminoácidos para crecer; en ayunas cambia a quemar ácidos grasos y cetonas, cerrando la puerta al azúcar.","Retirar las puertas del azúcar en ayunas es un gesto solidario: el músculo puede quemar grasa sin problema, así que deja la escasa glucosa circulante libre para el cerebro y los glóbulos rojos.","human",[["El miedo a «perder músculo» explicado con física real","Es verdad que en las primeras 24–36 horas sin comer —mientras aún suben las cetonas— el cuerpo obtiene algo de glucosa de aminoácidos disponibles. Pero en cuanto suben el [[bhb|BHB]] y la [[gh|GH]] (días 2 a 4), los estudios clásicos de balance de nitrógeno (Cahill) muestran una caída drástica en la pérdida proteica: quemar tu propio motor muscular cuando tienes kilos de grasa disponibles sería evolutivamente suicida."],["Cómo cambia de combustible sin quedarse parado","Al caer la [[insulina|insulina]], el músculo guarda sus transportadores [[glut4|GLUT4]] y aumenta la entrada de ácidos grasos y cetonas hacia sus mitocondrias. Curiosamente, la propia [[gh|GH]] induce una «resistencia fisiológica temporal a la insulina» en el músculo precisamente para obligarlo a preferir grasa."],["Por qué conviene moverlo suave (y no machacarlo)","Caminar o hacer movilidad ligera le recuerda al sistema nervioso que el músculo está en uso (señal mecánica de conservación) sin agotar el poco glucógeno ni disparar el [[cortisol|cortisol]] como haría un entrenamiento extremo."]]],"medula":["Médula ósea: la fábrica de sangre y defensas","Alojada en el interior esponjoso de huesos largos, cadera y esternón, alberga las células madre hematopoyéticas que fabrican sin parar glóbulos rojos, plaquetas y todo tu ejército de glóbulos blancos.","Dividir células madre y producir millones de leucocitos cada día cuesta muchísima energía y ladrillos. Cuando cae el [[igf1|IGF-1]], la médula frena la producción y protege a sus células madre en modo ahorro.","animal",[["Qué observaron en el famoso estudio de Longo (2014)","En experimentos en ratones (Cheng et al., Cell Stem Cell 2014), ciclos de ayuno prolongado desplomaron los niveles de [[igf1|IGF-1]] y redujeron la actividad de la enzima PKA dentro de las células madre de la médula. Durante el ayuno se eliminaron leucocitos envejecidos o dañados y las células madre entraron en estado protegido; al volver a comer, proliferaron generando defensas más jóvenes."],["Cómo se conecta con el resto del cuerpo","El hígado es quien enciende o apaga esta señal: mientras comes y hay proteínas, fabrica [[igf1|IGF-1]] que mantiene a la médula en modo producción. Al llevar 3–4 días sin nutrientes, el hígado corta el IGF-1 y las células madre reciben el aviso de pausar."],["Transparencia científica en humanos","En personas está muy bien medido que el [[igf1|IGF-1]] cae de forma marcada tras 72–96 horas sin comer y remonta al realimentar. Sin embargo, demostrar un «reinicio inmunitario completo» con horas exactas en humanos sanos sigue siendo un área en investigación, no una certeza cerrada."]],"PMID 24905167 (mecanismo IGF-1/PKA demostrado sobre todo en ratones y ensayos piloto)."]},"h":{"insulina":["Insulina: la llave maestra del modo almacén","Sale del páncreas cada vez que sube la glucosa o entra proteína. Abre el músculo y la grasa al azúcar, llena el [[glucogeno|glucógeno]] del hígado, bloquea la salida de grasa y ordena al riñón retener sal.","Nunca atraviesa la membrana de la célula: encaja en su receptor externo como una llave en una cerradura y dispara un relé interno que sube las compuertas [[glut4|GLUT4]] a la superficie.","human",[["Cómo interactúa con las demás hormonas","Mira la bandeja inferior ahora que la tienes seleccionada: la [[insulina|insulina]] es la jefa de la fase de abundancia. Sube o sostiene a la [[leptina|leptina]] y al [[igf1|IGF-1]], mientras mantiene apagados al [[glucagon|glucagón]] y a la producción de [[bhb|cetonas]]. Basta con que esté ligeramente elevada para frenar la salida de grasa."],["Por qué sus efectos llegan hasta el riñón y la célula","En el riñón estimula bombas que recuperan sodio (por eso al bajar empieza la [[natriuresis|natriuresis]]). Dentro de la célula, su señal activa la ruta PI3K/Akt, que despierta a [[mtorc1|mTORC1]] para construir proteína y frena la [[autofagia|autofagia]]."],["Qué pasa si está alta todo el día","Comer y picar cada dos o tres horas mantiene la insulina crónicamente elevada: el cuerpo pasa casi 24 horas en modo almacén, con la puerta de la grasa semicerrada y muy pocas ventanas de reparación celular."]]],"glucagon":["Glucagón: el abre-despensas del hígado","Fabricado por el páncreas justo cuando cae la [[insulina|insulina]]. Viaja directo al hígado y le ordena soltar el [[glucogeno|glucógeno]] guardado, fabricar glucosa nueva y activar la creación de [[bhb|cetonas]].","Es el contrapeso exacto de la insulina. Gracias a este tira y afloja constante, tu azúcar en sangre se mantiene dentro de un margen estrechísimo tanto después de comer como a las cuatro de la madrugada.","human",[["Por qué actúa casi exclusivamente en el hígado","Mientras casi todas las células tienen receptores de insulina, el [[glucagon|glucagón]] concentra sus receptores sobre todo en el hígado. Al encajar, dispara una cascada interna (AMP cíclico y PKA) que desarma las cadenas de [[glucogeno|glucógeno]] y activa la maquinaria para transformar ácidos grasos en cetonas."],["El efecto dominó hacia la cetosis","Aunque lleguen muchos ácidos grasos al hígado, sin [[glucagon|glucagón]] alto e [[insulina|insulina]] baja el hígado los volvería a empaquetar como grasa en vez de fabricar [[bhb|BHB]]. El glucagón es literalmente quien abre la válvula de entrada a las mitocondrias hepáticas (vía CPT-1) para producir cetonas."]]],"leptina":["Leptina: el chivato de tus reservas de grasa","La producen tus células de grasa y viaja hasta el hipotálamo para decirle al cerebro cuánta energía hay almacenada y si está entrando comida suficiente como para gastar con tranquilidad.","En cuanto empiezas a ayunar cae rápido —en 24 a 48 horas— mucho antes de que baje tu grasa real. El cerebro lee esa caída como escasez y activa el protocolo de ahorro.","human",[["Qué dispara su caída en el resto del cuerpo","Al caer la [[leptina|leptina]], el hipotálamo levanta el pie del acelerador: permite que suba el apetito frente a la [[grelina|grelina]], reduce ligeramente la señal hacia la tiroides (bajando la [[t3|T3]] activa) y despierta neuronas de [[orexina|orexina]] para mantenerte alerta."],["Por qué importa la sensibilidad a la leptina","Cuando alguien come en exceso de forma crónica, tiene muchísima leptina en sangre pero el cerebro se vuelve «sordo» a ella (resistencia a la leptina) y sigue pidiendo comida. Periodos puntuales con insulina baja ayudan a recalibrar esa señalización."]]],"grelina":["Grelina: la señal horaria del apetito (y disparador de GH)","Se libera desde el estómago vacío, cruza al cerebro para abrir el apetito y avisa a la hipófisis para que lance pulsos de [[gh|GH]].","Resuelve dos problemas de supervivencia a la vez: te motiva a buscar comida ahora y, mientras no la encuentras, dispara la GH para que tu cuerpo use grasa y proteja el músculo.","human",[["Cómo funciona su reloj aprendido","La [[grelina|grelina]] sube siguiendo tus hábitos diarios —a la hora a la que sueles desayunar, comer o cenar— y desciende por sí sola tras 30–60 minutos aunque no pruebes bocado. Eso explica por qué el hambre no crece en línea recta día tras día."],["Su alianza inesperada con las cetonas y el foco","Además de estimular [[gh|GH]], la grelina activa neuronas de [[orexina|orexina]] para despejarte. Y en cuanto el hígado eleva las [[bhb|cetonas BHB]] hacia el día 2–3, el propio BHB suaviza los picos de grelina y el hambre se vuelve mucho más llevadera."]]],"igf1":["IGF-1: la señal de construir tejido nuevo","La fabrica el hígado cuando coinciden dos condiciones: recibe pulsos de [[gh|GH]] desde la hipófisis y detecta suficientes aminoácidos e [[insulina|insulina]]. Activa [[mtorc1|mTORC1]] para hacer crecer músculo y renovar tejidos.","En ayunas el hígado se vuelve «sordo» a la GH y corta la producción de IGF-1: no tiene sentido levantar estructuras nuevas cuando no entran ladrillos por la boca.","human",[["El truco del bucle de retroalimentación","Normalmente el [[igf1|IGF-1]] frena a la hipófisis para que no libere demasiada GH. Al caer el IGF-1 durante el ayuno, ese freno desaparece y la [[gh|GH]] se dispara varias veces, protegiendo tu masa muscular mientras el cuerpo ahorra energía."],["Limpieza en bajada, construcción en subida","Con IGF-1 bajo (y menor actividad de PKA), las células reducen la proliferación y refuerzan su mantenimiento interno. Cuando vuelves a comer proteína limpia en la realimentación, el hígado vuelve a producir IGF-1 y se reactiva la reconstrucción de tejidos."]]],"gh":["GH: el escudo muscular durante el ayuno","La hormona del crecimiento sale en pulsos rítmicos desde la hipófisis (sobre todo de noche y en ayunas). Sin comida, cambia su rol: moviliza grasa y ayuda a blindar la masa muscular.","El [[igf1|IGF-1]] del hígado suele mantenerla a raya. Cuando ayunas y cae el IGF-1 —además del empujón de la [[grelina|grelina]]— se suelta el freno y la GH sube de forma espectacular.","human",[["Cómo protege tu músculo sin hacerte crecer","En humanos, tras 2–4 días sin comer los pulsos de [[gh|GH]] pueden multiplicarse entre 3 y 5 veces. Esa GH estimula la liberación de ácidos grasos desde tu grasa corporal y promueve la conservación de proteína muscular, reduciendo la necesidad de degradar tejido magro."],["Por qué reduce temporalmente el efecto de la insulina","La GH hace que el músculo ignore un poco a la insulina para que queme ácidos grasos y deje libre la poca glucosa de la sangre para el cerebro. Es una adaptación temporal normal que desaparece al retomar comidas normales."]]],"t3":["T3: el acelerador del metabolismo y la calefacción","Es la forma biológicamente activa de la hormona tiroidea. Entra hasta el núcleo de cada célula y ajusta cuánta energía gastas, cuánto calor produces y a qué ritmo late tu corazón.","Al actuar directamente sobre la lectura de genes en el ADN, sus ajustes son lentos y profundos: baja gradualmente tras varios días sin calorías y vuelve a subir al realimentarte.","human",[["El truco de la T4, T3 y T3 inversa","La tiroides libera mayoritariamente T4 (una pro-hormona en espera). En el hígado y otros órganos se convierte en [[t3|T3]] activa cuando hay energía de sobra. En ayunos de varios días cae esa conversión y aumenta la T3 inversa (una copia «falsa» que ocupa el receptor sin activarlo) para reducir el gasto en reposo."],["Cómo lo sientes y por qué es reversible","Es la causa principal de sentir frío en manos y pies hacia el día 3–4 de un ayuno largo. En cuanto vuelves a comer y reaparece la señal de [[insulina|insulina]], el hígado reactiva la conversión a T3 en pocos días."]]],"cortisol":["Cortisol: la energía de guardia y el ritmo circadiano","Hormona esteroidea fabricada en las suprarrenales que te despierta cada mañana y, en ayunas, mantiene estables la tensión arterial y el mínimo indispensable de glucosa en sangre.","Actúa en sentido opuesto a la insulina: en vez de almacenar, moviliza energía. En dosis fisiológicas te mantiene de pie y lúcido; disparado por deshidratación o falta de sal pasa factura.","human",[["Por qué sube en ayunas y cuándo vigilarlo","Al pasar días sin comer, el [[cortisol|cortisol]] ayuda al hígado a sostener la gluconeogénesis y frena respuestas inflamatorias innecesarias. Mientras estés bien hidratado y con tus sales al día, esa subida suele mantenerse en un rango fisiológico manejable."],["El efecto multiplicador de la falta de sal","Si pierdes sodio por [[natriuresis|natriuresis]] y bebes solo agua sin minerales, cae tu volumen sanguíneo y las suprarrenales se ven obligadas a disparar mucho más cortisol y adrenalina para sostener la tensión. Ahí es cuando aparecen inquietud, insomnio y mayor desgaste muscular."]]],"bhb":["Cetonas (BHB): combustible eléctrico y molécula mensajera","El hígado fabrica cuerpos cetónicos (principalmente beta-hidroxibutirato) a partir de tu grasa corporal cuando baja la [[insulina|insulina]]. Alimentan cerebro, corazón y músculo con gran eficiencia.","Además de generar mucho [[atp|ATP]] por oxígeno consumido y calmar el apetito, el BHB funciona como una señal química directa que modula genes protectores y calma vías inflamatorias en laboratorio.","mixed",[["Por qué es un combustible tan limpio","Cada molécula de [[bhb|BHB]] entra en la mitocondria en muy pocos pasos químicos y entrega una gran cantidad de energía (ATP) produciendo menos radicales libres que quemar glucosa a marchas forzadas. El corazón y el cerebro lo aprovechan de maravilla."],["Su segunda vida como señal epigenética","Estudios clave (Shimazu et al., Science 2013; Youm et al., Nature Medicine 2015) mostraron que el BHB inhibe enzimas HDAC —activando genes antioxidantes como FOXO— y bloquea directamente el complejo inflamatorio [[bdnf|NLRP3]] en células inmunitarias, además de favorecer [[bdnf|BDNF]] en modelos experimentales."],["Matiz honesto sobre la evidencia","La subida de BHB en sangre (hasta 2–5 mmol/L en días 2–4), su uso masivo por el cerebro y su efecto de ahorro proteico están 100 % confirmados en humanos. El grado exacto en el que su acción sobre NLRP3 y BDNF se traduce en beneficios clínicos a largo plazo en personas sanas sigue investigándose."]],"PMID 25686106 (BHB inhibe NLRP3) · PMID 27253067 (BHB y BDNF)."],"orexina":["Orexina: el interruptor cerebral de alerta y claridad","La producen apenas unas decenas de miles de neuronas en el hipotálamo. No viaja por la sangre a otros órganos: coordina dentro del cerebro el estado de vigilia, la atención y la motivación para moverte.","La glucosa alta y la [[leptina|leptina]] la silencian (explicando el sueño tras comer mucho); la glucosa baja y la [[grelina|grelina]] la encienden para que tengas la mente despierta.","human",[["La lógica evolutiva detrás de la claridad mental","Si un ser humano primitivo llevara dos días sin comer y su cerebro le apagara la energía para dormir, nunca saldría a buscar alimento. Por eso el diseño del hipotálamo hace justo lo contrario: a medida que baja la glucosa y suben grelina y cetonas, la [[orexina|orexina]] y la noradrenalina aumentan el estado de vigilia."],["Cómo lo notas en el día a día","Es el motivo por el que muchas personas describen una mente más silenciosa, enfocada y despierta a partir de las 36–48 horas de ayuno —y también por qué a veces cuesta algo más conciliar el sueño si no cuidas la relajación nocturna y el magnesio."]],"Actúa localmente dentro del sistema nervioso central, no como hormona circulante en sangre."]},"c":{"receptor":["Receptor de insulina: la cerradura específica de la membrana","Sobresale hacia el exterior de la célula como una antena química. Cuando la [[insulina|insulina]] encaja en él, cambia de forma y envía una cascada de fosfatos hacia el interior sin que la hormona tenga que entrar.","Cada tipo de receptor reconoce una forma química muy precisa. Así una hormona puede viajar por todo el torrente sanguíneo y dar órdenes exclusivamente a los tejidos que tienen su cerradura.","human",[["Cómo pasa el aviso a través del muro","La membrana celular es una doble capa de grasa que impide entrar a moléculas grandes como la [[insulina|insulina]]. Al acoplarse fuera, las dos mitades del receptor se activan y disparan una cadena de relevos internos (IRS → PI3K → Akt) que hace dos cosas a la vez: empuja las puertas [[glut4|GLUT4]] a la superficie y enciende a [[mtorc1|mTORC1]]."],["Qué significa «sensibilidad a la insulina»","Cuando el receptor responde bien, hace falta muy poca insulina para abrir la puerta del azúcar. Cuando se pasa años bombardeado sin descanso por picos constantes de glucosa, responde peor (resistencia a la insulina) y el páncreas tiene que gritar cada vez más fuerte."]]],"glut4":["Compuerta GLUT4: la puerta exclusiva del azúcar","Es un transportador selectivo de glucosa presente en músculo y tejido graso. Cuando llega la señal de la [[insulina|insulina]], sube desde el interior hasta la membrana y deja pasar azúcar; sin insulina, se retira y cierra.","Que el músculo cierre GLUT4 al ayunar es un mecanismo de ahorro brillante: como el músculo puede quemar grasa y cetonas sin problema, deja la poca glucosa circulante libre para el cerebro y los glóbulos rojos.","human",[["Por qué está guardada y no abierta siempre","Si la glucosa entrara libremente sin control, una comida grande inundaría las células de azúcar de golpe y en ayunas el músculo se comería toda la glucosa de la sangre provocando una hipoglucemia al cerebro. El sistema de vesículas [[glut4|GLUT4]] regula el tráfico con precisión milimétrica."],["El atajo del movimiento físico","Caminar o contraer el músculo activa [[ampk|AMPK]], que también puede subir puertas GLUT4 a la membrana sin necesitar insulina. Por eso moverse un poco después de comer aplana tanto los picos de azúcar."]]],"puerta_grasa":["Puerta de ácidos grasos y cetonas (BHB)","Son transportadores específicos en la membrana (como CD36 para ácidos grasos y MCT para [[bhb|cetonas BHB]]) que permiten entrar al combustible lipídico sin depender de la [[insulina|insulina]].","Gracias a estos carriles paralelos, cuando se cierra la puerta del azúcar ([[glut4|GLUT4]]), la célula no se queda sin energía: simplemente cambia el suministro que alimenta a sus mitocondrias.","human",[["Un cambio de combustible sin cortes de luz","Al caer la insulina y abrirse tu tejido graso, sube muchísimo la concentración de ácidos grasos y [[bhb|BHB]] en sangre. Entran por esta compuerta hacia el citoplasma y de ahí pasan directos a la mitocondria para seguir recargando [[atp|ATP]] de manera estable."]]],"mtor":["mTORC1: el jefe de obra y síntesis de proteínas","Es un complejo proteico que integra dos permisos a la vez: señal hormonal de abundancia ([[insulina|insulina]] / [[igf1|IGF-1]]) y disponibilidad real de ladrillos (aminoácidos como leucina). Encendido construye tejido y apaga la limpieza.","Exige las dos llaves simultáneas para evitar desastres: si ordenara fabricar proteínas cuando no hay aminoácidos disponibles, la célula colapsaría. Y mientras construye, bloquea la [[autofagia|autofagia]] para no desmontar lo que acaba de fabricar.","human",[["Cómo bloquea físicamente el reciclaje","Cuando [[mtorc1|mTORC1]] está encendido, pega etiquetas químicas (fosfatos inhibidores) sobre la proteína ULK1, que es la llave de arranque del autofagosoma. En cuanto bajan insulina y aminoácidos, mTORC1 se apaga y quita esas etiquetas inhibidoras: suelta el freno de mano de la limpieza."],["Por qué es bueno encenderlo al volver a comer","mTORC1 no es «malo»: es imprescindible para mantener masa muscular, reparar microlesiones y fabricar células nuevas tras el ayuno. El problema no es encenderlo, sino tenerlo clavado en ON todo el año sin darle descansos."]]],"ampk":["AMPK: el sensor maestro de batería baja","Vigila en todo momento cuánta energía cargada ([[atp|ATP]]) queda frente a la energía gastada (AMP). En cuanto sube el ratio AMP/ATP, inclina el balancín a la derecha: frena gastos caros, quema grasa y acelera la limpieza.","Funciona como un piloto rojo automático activado por la propia física del gasto energético: en vez de esperar órdenes lejanas, la célula detecta su propia caída de batería y se autoprotege.","mixed",[["Cómo lee la batería y qué órdenes da","Dentro de [[ampk|AMPK]] hay bolsillos donde compiten ATP y AMP. Cuando el AMP gana sitio, cambia la forma de AMPK y la enciende. Al activarse hace tres movimientos a la vez: frena a [[mtorc1|mTORC1]], abre la entrada de grasa hacia la mitocondria y activa directamente a ULK1 para formar bolsas de [[autofagia|autofagia]]."],["Matiz científico en humanos","Aunque el mecanismo molecular está muy bien caracterizado, en músculo humano en reposo la activación de AMPK al ayunar varía mucho según la persona y suele dispararse con aún más fuerza cuando se combina con algo de movimiento o ejercicio suave."]]],"mito":["Mitocondria: la central eléctrica de tu célula","Son cientos o miles de pequeñas centrales dentro de cada célula. Combinan glucosa, ácidos grasos o [[bhb|cetonas]] con el oxígeno que respiras para recargar sin parar tus pilas de [[atp|ATP]].","Sus pliegues interiores (crestas) multiplican la superficie donde se bombean protones. Al volver esos protones a través de una micro-turbina giratoria (ATP sintasa), pegan un fosfato al ADP y lo cargan otra vez en ATP.","human",[["Por qué envejecen y hace falta renovarlas","Al manejar oxígeno y electrones miles de veces por segundo, las mitocondrias sufren desgaste y generan pequeñas «chispas» (especies reactivas de oxígeno). Con el tiempo algunas pierden eficiencia: consumen combustible pero producen menos [[atp|ATP]] y más inflamación."],["El ciclo completo: mitofagia + biogénesis","Durante la fase de reparación ([[ampk|AMPK]] activo), la célula retira las centrales agrietadas mediante [[mitofagia|mitofagia]] y activa el interruptor PGC-1α en el núcleo, preparando la fabricación de mitocondrias jóvenes y mucho más eficientes al recuperarte."]]],"atp":["ATP y AMP: tus pilas recargables y el amplificador de alarma","El [[atp|ATP]] lleva tres fosfatos cargados. Cada vez que contraes un músculo o envías una señal nerviosa, suelta un fosfato y pasa a ADP; la mitocondria lo recarga en milisegundos.","Cuando el gasto supera ligeramente a la recarga, una enzima junta 2 ADP para fabricar 1 ATP de urgencia y sobra 1 AMP. Así, una caída minúscula del ATP multiplica muchísimo el AMP y avisa rapidísimo a [[ampk|AMPK]].","human",[["Por qué tu cuerpo recicla su propio peso en ATP cada día","No almacenas kilos de ATP: solo guardas unos pocos gramos en todo el cuerpo, suficientes para unos segundos de vida, pero cada molécula se descarga y se recarga cientos de veces al día en las mitocondrias."],["La brillantez matemática del ratio AMP/ATP","Normalmente casi todo está en forma de ATP y hay poquísimo AMP. Gracias a la reacción 2 ADP → 1 ATP + 1 AMP, que el ATP baje solo un 5–10 % puede hacer que el AMP suba varias veces. Ese efecto amplificador despierta a [[ampk|AMPK]] muchísimo antes de que la célula corra peligro real."]]],"autofagia":["Autofagia y Mitofagia: el equipo interno de reciclaje","Cuando [[mtorc1|mTORC1]] se apaga y [[ampk|AMPK]] se enciende, la célula despliega una doble membrana (autofagosoma) que rodea proteínas defectuosas y mitocondrias viejas ([[mitofagia|mitofagia]]) para llevarlas al [[lisosoma|lisosoma]].","No es destrucción al azar: es un reciclaje selectivo que etiqueta primero lo que está roto, viejo o mal plegado, recuperando aminoácidos valiosos cuando no entra comida desde fuera.","mixed",[["Cómo distingue lo viejo de lo sano","Las proteínas defectuosas y las mitocondrias que han perdido voltaje eléctrico reciben unas etiquetas químicas (como ubiquitina) que funcionan igual que una pegatina de «para reciclar». Los receptores de la bolsa de autofagia reconocen esas pegatinas y engullen únicamente las piezas marcadas."],["Qué sabemos con rigor en humanos","En estudios con biopsias musculares y leucocitos humanos (como Vendelbo et al., 2014) se ha observado caída clara de mTOR (~50 %) y subida de marcadores de autofagia (LC3B-II) alrededor de las 48–72 horas de ayuno. Aun así, no existe un análisis sencillo de sangre que marque una hora exacta igual para todo el mundo."]]],"lisosoma":["Lisosoma: la planta ácida de desmontaje","Es una pequeña esfera rellena de ácido y más de 50 enzimas trituradoras. Cuando un autofagosoma termina de cerrarse, el lisosoma se acerca, se funde con él y deshace el contenido en ladrillos básicos limpios.","Sus enzimas están diseñadas para trabajar únicamente en un entorno muy ácido (pH ~4,5). Si el lisosoma se rompiera y escaparan al resto de la célula (pH neutro), se apagarían al instante: un seguro perfecto.","human",[["Por qué sin lisosoma no hay reciclaje real","Envolver basura en una bolsa no sirve de nada si no se procesa. Al fusionarse forman un autolisosoma que devuelve aminoácidos, azúcares simples y ácidos grasos limpios de vuelta al citoplasma, listos para fabricar proteínas esenciales o quemarse en la mitocondria."]]],"nucleo":["Núcleo celular: el libro de instrucciones (ADN)","Alberga todo tu código genético. Las señales que llegan desde la sangre y el citoplasma ([[t3|T3]], [[cortisol|cortisol]], [[bhb|BHB]], [[ampk|AMPK]]) deciden qué capítulos del libro se abren hoy.","Casi todas tus células tienen exactamente el mismo libro completo; lo que cambia en cada momento es si toca leer el capítulo «crecer y multiplicarse» o el capítulo «ahorrar, resistir y reparar».","mixed",[["Cómo cambia la expresión génica al ayunar","Cuando suben [[ampk|AMPK]] y [[bhb|cetonas]] y cae [[igf1|IGF-1]], entran al núcleo factores protectores como FOXO y TFEB: encienden genes de defensas antioxidantes, fabricación de nuevos lisosomas y maquinaria para quemar grasas. Al volver a comer y reactivarse [[mtorc1|mTORC1]], el núcleo gira de nuevo hacia la síntesis de proteínas y división celular."]]],"proteina":["Ribosoma y proteínas: la cadena de montaje","Los ribosomas leen las recetas salidas del núcleo y engarzan aminoácidos uno a uno para construir enzimas, músculo y defensas. Con [[mtorc1|mTORC1]] encendido trabajan a toda máquina; en limpieza, aprovechan piezas recicladas.","Los aminoácidos son exactamente los mismos ladrillos de Lego en ambas fases: durante el ayuno se desmontan construcciones viejas para sostener lo vital y, al volver a comer, llegan ladrillos frescos para levantar tejido nuevo.","human",[["Por qué el ayuno y la realimentación son dos mitades del mismo ciclo","Desmontar piezas gastadas sin volver a construir debilitaría el cuerpo; construir sin parar sin desmontar nunca acumularía residuos. La magia fisiológica está en alternar: primero limpiar y reciclar, y después aportar proteína limpia para reconstruir con mejor calidad."]]]}};
 
 /* ---------- 9 pasos de La Historia (efecto dominó) ---------- */
-const S=[
-  {
-    l:'Comida',time:'0 – 6 h',ev:'human',m:'fed',
-    on:['intestino','pancreas','musculo','higado'],
-    f:[['glucosa','intestino','musculo'],['insulina','pancreas','musculo'],['insulina','pancreas','higado']],
-    lv:{insulina:4,glucagon:1,leptina:4,grelina:1},
-    c:{ins:1,glu:1,fat:0,tilt:-.85,atp:5,auto:0,build:1},
-    chain:[['Intestino',0],['Glucosa','glucosa'],['Páncreas',0],['Insulina ↑','insulina'],['Puerta GLUT4 abierta',0]],
-    t:[
-      'Se absorbe tu última comida',
-      'El intestino pasa glucosa y aminoácidos a la sangre. La [[insulina|insulina]] abre [[glut4|GLUT4]] en el músculo, rellena el hígado y mantiene encendido [[mtorc1|mTORC1]].',
-      'La insulina sigue a los nutrientes. Mientras siga entrando comida, tu cuerpo prioriza guardar energía y fabricar proteínas.'
-    ],
-    deep:[
-      'En las primeras horas tras comer, tus células reciben energía directa de la digestión: las pilas de [[atp|ATP]] están llenas y el balancín se inclina claramente hacia [[mtorc1|mTORC1]] (construcción).',
-      'A medida que el intestino termina de absorber (a partir de las 4–6 horas), la glucemia vuelve a su base y el páncreas empieza a soltar cada vez menos insulina.'
-    ],
-    note:'Los horarios son orientativos: si vienes de 2 días previos bajos en carbohidratos (pre-keto), entras en los pasos siguientes mucho antes.'
-  },
-  {
-    l:'Páncreas',time:'6 – 16 h',ev:'human',
-    on:['pancreas','higado','cerebro'],
-    f:[['glucagon','pancreas','higado'],['glucosa','higado','cerebro']],
-    lv:{insulina:2,glucagon:3,leptina:3,grelina:2,cortisol:2},
-    c:{ins:0,glu:0,fat:0,tilt:-.35,atp:5,auto:0,build:0},
-    chain:[['Sin comida',0],['Páncreas',0],['Insulina ↓ · Glucagón ↑','glucagon'],['Hígado',0],['Suelta glucógeno','glucosa']],
-    t:[
-      'El páncreas cambia al director de orquesta',
-      'Cae la [[insulina|insulina]] y sube el [[glucagon|glucagón]]. El hígado recibe la orden y libera poco a poco su reserva de [[glucogeno|glucógeno]] para alimentar al cerebro.',
-      'El cerebro no puede quedarse sin combustible ni un minuto. El glucagón actúa de puente mientras se abre la despensa de grasa.'
-    ],
-    deep:[
-      'Las células que hacen insulina y glucagón viven codo con codo en el páncreas. Mientras había insulina, esta frenaba al glucagón; al caer, el [[glucagon|glucagón]] despierta de golpe.',
-      'El hígado rompe sus cadenas de [[glucogeno|glucógeno]] y libera glucosa estable a la sangre, mientras el músculo cierra sus puertas [[glut4|GLUT4]] para no competir con el cerebro.'
-    ]
-  },
-  {
-    l:'Sal/Hambre',time:'12 – 24 h',ev:'human',
-    on:['rinon','estomago','cerebro','hipofisis'],
-    f:[['sodio','rinon','fuera'],['grelina','estomago','cerebro'],['grelina','estomago','hipofisis']],
-    lv:{insulina:1,glucagon:4,leptina:3,grelina:4,cortisol:3,bhb:1,igf1:3,gh:2},
-    c:{ins:0,glu:0,fat:0,tilt:0,atp:4,auto:0,build:0},
-    chain:[['Insulina ↓','insulina'],['Riñón',0],['Suelta sal y agua','sodio'],['Estómago',0],['Olas de grelina','grelina']],
-    t:[
-      'El riñón suelta sal y el estómago manda olas de hambre',
-      'Sin [[insulina|insulina]] que lo frene, el riñón elimina sodio y agua ([[natriuresis|natriuresis]]). A la vez, el estómago lanza [[grelina|grelina]] a tus horas habituales de comida.',
-      'La insulina ordenaba recuperar sal en los túbulos renales; al desaparecer, sale sal y el agua va detrás por ósmosis. De ahí muchos mareos si no repones minerales.'
-    ],
-    deep:[
-      'Aquí ocurre el gran malentendido de los ayunos: mucha gente cree que el dolor de cabeza o la flojera del día 1–2 es «falta de azúcar», cuando suele ser bajada de sodio y volumen de sangre por [[natriuresis|natriuresis]].',
-      'Por su lado, el estómago suelta [[grelina|grelina]] siguiendo tu horario aprendido. Si bebes agua con electrolitos y dejas pasar 45 minutos, la ola baja sola. Además esa misma grelina avisa a la hipófisis para preparar los pulsos de [[gh|GH]].'
-    ],
-    note:'PMID 1473613 (efecto de la insulina sobre la reabsorción renal de sodio).'
-  },
-  {
-    l:'Cetonas',time:'18 – 36 h',ev:'human',
-    on:['grasa','higado','cerebro','musculo'],
-    f:[['graso','grasa','higado'],['bhb','higado','cerebro'],['bhb','higado','musculo']],
-    lv:{insulina:1,glucagon:4,leptina:2,grelina:3,cortisol:3,bhb:3,igf1:3,gh:3,t3:3},
-    c:{ins:0,glu:0,fat:1,tilt:.4,atp:4,auto:0,build:0},
-    chain:[['Insulina baja','insulina'],['Grasa se abre',0],['Ácidos grasos','graso'],['Hígado',0],['Cetonas BHB','bhb']],
-    t:[
-      'Se abre la despensa de grasa y nacen las cetonas',
-      'Sin el candado de la [[insulina|insulina]], tu grasa suelta ácidos grasos al hígado. Allí se convierten en [[bhb|cetonas BHB]] que viajan a cerebro y músculo.',
-      'Al agotarse el [[glucogeno|glucógeno]] del hígado, llega tanta grasa a la vez que el hígado la convierte en combustible portátil soluble en agua.'
-    ],
-    deep:[
-      'Es el giro metabólico oficial: las puertas de grasa y [[bhb|BHB]] se abren de par en par mientras [[glut4|GLUT4]] sigue cerrada.',
-      'Las mitocondrias empiezan a quemar ácidos grasos y cetonas con mucha eficiencia. El glicerol que sobra al romper la grasa permite al hígado fabricar la mínima glucosa que aún precisan los glóbulos rojos sin sacrificar músculo.'
-    ]
-  },
-  {
-    l:'AMPK',time:'24 – 48 h',ev:'mixed',p:'cell',
-    on:['musculo','higado'],cc:['atp','mito','ampk','mtor'],
-    f:[['bhb','higado','musculo']],
-    lv:{insulina:1,glucagon:4,leptina:2,grelina:3,cortisol:3,bhb:3,igf1:2,gh:4,t3:3},
-    c:{ins:0,glu:0,fat:1,tilt:1,atp:3,auto:0,build:0},
-    chain:[['Menos nutrientes',0],['Sube ratio AMP/ATP',0],['Se enciende AMPK',0],['Se apaga mTORC1',0]],
-    t:[
-      'Dentro de la célula se inclina el balancín',
-      'Al bajar el ritmo de reposición de [[atp|ATP]], sube el AMP (pila gastada). Esa señal enciende [[ampk|AMPK]] y apaga [[mtorc1|mTORC1]].',
-      'El AMP encaja en AMPK como un piloto de batería baja. Al mismo tiempo, sin insulina ni aminoácidos, mTORC1 se queda sin permisos para construir.'
-    ],
-    deep:[
-      'Mira la flecha punteada que sube desde las pilas hasta [[ampk|AMPK]]: gracias a la reacción 2 ADP → 1 ATP + 1 AMP, una caída muy pequeña de energía multiplica el AMP y activa el modo ahorro mucho antes de que la célula sufra.',
-      'Matiz honesto: la caída de [[mtorc1|mTORC1]] al ayunar está bien medida en humanos; el grado exacto de subida de AMPK en músculo en reposo varía entre tejidos y personas.'
-    ],
-    note:'En móvil hemos cambiado al «Zoom en la célula» para que veas el balancín de cerca.'
-  },
-  {
-    l:'Reciclaje',time:'36 – 72 h',ev:'mixed',p:'cell',
-    on:['musculo','higado'],cc:['autofagia','lisosoma','proteina'],
-    f:[['bhb','higado','musculo']],
-    lv:{insulina:1,glucagon:4,leptina:1,grelina:2,cortisol:3,bhb:4,igf1:2,gh:4,t3:3},
-    c:{ins:0,glu:0,fat:1,tilt:1,atp:3,auto:2,build:0},
-    chain:[['mTORC1 OFF + AMPK ON',0],['Autofagosoma envuelve',0],['Lisosoma tritura',0],['Piezas recicladas','amino']],
-    t:[
-      'Arrancan la autofagia y la mitofagia',
-      'Una doble membrana envuelve proteínas defectuosas y mitocondrias viejas ([[mitofagia|mitofagia]]). El [[lisosoma|lisosoma]] se funde con ella y devuelve piezas limpias.',
-      '[[mtorc1|mTORC1]] tenía la limpieza bloqueada. Al apagarse suelta el freno, y [[ampk|AMPK]] pisa el acelerador del reciclaje celular.'
-    ],
-    deep:[
-      'Una mitocondria gastada fabrica menos [[atp|ATP]] y genera más estrés oxidativo. La [[autofagia|autofagia]] actúa como un control de calidad interno: desmonta lo defectuoso y recicla esos aminoácidos para mantener funciones esenciales sin depender de comida externa.',
-      'En humanos se han medido descensos claros de mTOR y aumentos de marcadores de autofagia alrededor de las 48–72 h (Vendelbo 2014), aunque la intensidad exacta en cada órgano humano sigue siendo difícil de medir directamente.'
-    ],
-    note:'PMID 38154612 · En humanos el punto exacto de activación cambia según persona, ejercicio y reservas previas.'
-  },
-  {
-    l:'Cerebro',time:'48 – 72 h',ev:'mixed',
-    on:['cerebro','hipofisis','tiroides','suprarrenal','grasa','musculo','higado'],
-    f:[['gh','hipofisis','grasa'],['cortisol','suprarrenal','higado'],['bhb','higado','cerebro'],['t3','tiroides','musculo']],
-    hot:['orexina','cortisol','gh','t3','bhb'],
-    lv:{insulina:1,glucagon:4,leptina:1,grelina:2,cortisol:4,bhb:4,igf1:2,gh:5,t3:2,orexina:5},
-    c:{ins:0,glu:0,fat:1,tilt:1,atp:4,auto:2,build:0},
-    chain:[['Cetonas altas','bhb'],['Cerebro alerta (Orexina)','orexina'],['Hipófisis → GH ↑','gh'],['Hígado → T3 ↓','t3']],
-    t:[
-      'Mente clara, músculo blindado, cuerpo en modo eco',
-      'Suben [[orexina|orexina]] y [[bhb|BHB]] en el cerebro, la hipófisis dispara [[gh|GH]] para cuidar el músculo, y el hígado baja [[t3|T3]] para ahorrar calor.',
-      'Es ingeniería evolutiva: necesitas claridad mental y fuerza para encontrar comida, pero gastando la mínima energía en reposo.'
-    ],
-    deep:[
-      'Hacia el día 3 ocurre un cambio sistémico amplio en más de mil proteínas plasmáticas (Pietzner et al., Nature Metabolism 2024). Las [[bhb|cetonas]] alimentan gran parte del cerebro y estabilizan la energía mental.',
-      'Además, en estudios de laboratorio y animales el BHB estimula [[bdnf|BDNF]] e inhibe el complejo inflamatorio [[bdnf|NLRP3]]. Mientras tanto, la bajada de [[t3|T3]] explica la sensación de manos frías (totalmente reversible al comer).'
-    ],
-    note:'PMID 27253067 · PMC4352123 · Los efectos directos sobre BDNF y NLRP3 proceden sobre todo de animales y laboratorio.'
-  },
-  {
-    l:'Defensas',time:'72 – 96 h',ev:'animal',
-    on:['medula','higado'],
-    f:[['igf1','higado','medula']],
-    lv:{insulina:1,glucagon:4,leptina:1,grelina:2,cortisol:4,bhb:5,igf1:1,gh:5,t3:2,orexina:4},
-    c:{ins:0,glu:0,fat:1,tilt:1,atp:4,auto:2,build:0},
-    chain:[['Hígado sin nutrientes',0],['IGF-1 ↓ · PKA ↓','igf1'],['Médula ósea',0],['Células madre en espera',0]],
-    t:[
-      'Cae IGF-1 y las células madre entran en modo espera',
-      'El hígado reduce al mínimo el [[igf1|IGF-1]]. En la médula ósea, al bajar IGF-1 y la enzima PKA, las células madre se protegen y esperan señal de renovación.',
-      'Sin materiales nuevos, fabricar defensas en masa desperdiciaría recursos. Bajar IGF-1 y PKA quita presión de trabajo a las células madre.'
-    ],
-    deep:[
-      'Este paso ilustra un hallazgo muy citado (Cheng/Longo, Cell Stem Cell 2014): en ratones sometidos a ayunos prolongados repetidos, la caída de [[igf1|IGF-1]] y PKA redujo leucocitos viejos y preparó una oleada de regeneración inmunitaria al volver a comer.',
-      'Transparencia científica: en humanos sí está probada la caída notable de IGF-1 tras 72–96 h, pero no existe todavía prueba definitiva de un «reseteo inmunitario completo» con plazos fijos en personas.'
-    ],
-    note:'PMID 24905167 · Evidencia mecanística sólida en ratones; en humanos todavía preliminar.'
-  },
-  {
-    l:'Reconstruir',time:'Al volver a comer',ev:'human',m:'fed',
-    on:['intestino','pancreas','higado','musculo','medula'],
-    f:[['amino','intestino','musculo'],['insulina','pancreas','musculo'],['igf1','higado','medula'],['igf1','higado','musculo']],
-    lv:{insulina:4,glucagon:1,leptina:2,grelina:1,cortisol:2,bhb:1,igf1:3,gh:2,t3:3,orexina:2},
-    c:{ins:1,glu:1,fat:0,tilt:-1,atp:5,auto:0,build:1},
-    chain:[['Caldo y proteína suave','amino'],['Insulina suave ↑','insulina'],['mTORC1 ON',0],['Células madre reconstruyen',0]],
-    t:[
-      'Vuelves a comer: el interruptor inverso construye lo nuevo',
-      'Entran aminoácidos suaves, regresa la [[insulina|insulina]], vuelve [[t3|T3]] y se reactiva [[mtorc1|mTORC1]]. Las células construyen tejido y mitocondrias nuevas.',
-      'Limpiar sin reconstruir desgasta; construir sin limpiar acumula residuos. El valor biológico está en completar el ciclo entero.'
-    ],
-    deep:[
-      'Al reintroducir comida tras varios días, la subida de [[insulina|insulina]] vuelve a meter glucosa, potasio, fósforo y magnesio dentro de las células de golpe. Si comes de repente un atracón de carbohidratos rápidos, esos minerales pueden caer bruscamente en sangre.',
-      'Por eso la realimentación progresiva (caldo mineral con proteína ligera primero, y luego comida real poco a poco) protege tus electrolitos y aprovecha el encendido de [[mtorc1|mTORC1]] para reconstruir mucosa intestinal, músculo y mitocondrias nuevas.'
-    ],
-    note:'Tras ayunos de varios días, reintroduce la comida despacio y escucha cualquier señal de alarma; en personas con medicación o patologías requiere control médico.'
-  }
-];
+const S=[{"l":"Comida","time":"0 – 6 h","ev":"human","m":"fed","on":["intestino","pancreas","musculo","higado"],"f":[["glucosa","intestino","musculo"],["insulina","pancreas","musculo"],["insulina","pancreas","higado"]],"lv":{"insulina":4,"glucagon":1,"leptina":4,"grelina":1},"c":{"ins":1,"glu":1,"fat":0,"tilt":-0.85,"atp":5,"auto":0,"build":1},"chain":[["Intestino",0],["Glucosa","glucosa"],["Páncreas",0],["Insulina ↑","insulina"],["Puerta GLUT4 abierta",0]],"t":["Se absorbe tu última comida","El intestino pasa glucosa y aminoácidos a la sangre. El páncreas responde liberando [[insulina|insulina]], que abre compuertas [[glut4|GLUT4]] en el músculo, rellena el hígado y mantiene encendido [[mtorc1|mTORC1]].","La insulina sigue fielmente a los nutrientes que entran. Mientras siga llegando energía desde el intestino, la prioridad absoluta es almacenarla de forma segura y construir tejido."],"deep":[["Qué pasa dentro en estas primeras horas","Mientras digieres, tu sangre lleva glucosa y aminoácidos recién absorbidos. La [[insulina|insulina]] gira su cerradura en músculo e hígado: el hígado rellena su depósito rápido de [[glucogeno|glucógeno]], las pilas de [[atp|ATP]] están al 100 % y el balancín celular se inclina completamente hacia [[mtorc1|mTORC1]] (modo obra)."],["Qué empieza a cambiar hacia la hora 4–6","Cuando el intestino termina de absorber la comida, la glucosa en sangre vuelve suavemente a su nivel basal. Sin estímulo nuevo, las células beta del páncreas reducen la salida de insulina y dejan preparado el terreno para el primer relevo hormonal."],["Cómo influye tu preparación previa","Si tu última comida fue rica en azúcares o harinas, el pico de insulina tarda más en caer y el depósito de glucógeno sale lleno hasta arriba. Si vienes de 2 días previos bajos en carbohidratos (pre-keto), ese depósito ya empieza medio vacío y entras en los pasos siguientes mucho antes y con menos bajón."]],"note":"Los horarios son orientativos: cambian bastante según tu última comida, reservas previas y actividad física."},{"l":"Páncreas","time":"6 – 16 h","ev":"human","on":["pancreas","higado","cerebro"],"f":[["glucagon","pancreas","higado"],["glucosa","higado","cerebro"]],"lv":{"insulina":2,"glucagon":3,"leptina":3,"grelina":2,"cortisol":2},"c":{"ins":0,"glu":0,"fat":0,"tilt":-0.35,"atp":5,"auto":0,"build":0},"chain":[["Sin comida",0],["Páncreas",0],["Insulina ↓ · Glucagón ↑","glucagon"],["Hígado",0],["Suelta glucógeno","glucosa"]],"t":["El páncreas cambia al director de orquesta","Al dejar de entrar nutrientes cae la [[insulina|insulina]] y despierta el [[glucagon|glucagón]]. El hígado recibe el relevo y empieza a soltar poco a poco su reserva de [[glucogeno|glucógeno]] para mantener estable al cerebro.","El cerebro necesita suministro eléctrico ininterrumpido minuto a minuto. El glucagón actúa como puente perfecto entre tu última comida y la apertura completa de tu despensa de grasa."],"deep":[["Por qué se activan en espejo exacto","En los islotes del páncreas, las células que fabrican [[insulina|insulina]] frenan directamente a las vecinas que fabrican [[glucagon|glucagón]]. En cuanto cae la insulina, desaparece ese bloqueo y el glucagón entra directo por la vena porta al hígado."],["Qué hace el músculo mientras tanto","Al bajar la insulina, el músculo retira sus compuertas [[glut4|GLUT4]] de la superficie y se frena la síntesis intensa en los ribosomas. Así deja libre la glucosa que libera el hígado para que vaya prioritariamente al cerebro y a los glóbulos rojos."],["Cuánto dura este depósito puente","El hígado almacena unos 80–100 g de [[glucogeno|glucógeno]]. Con una dieta alta en carbohidratos suele agotarse entre las 16 y 24 horas; si hiciste dos días previos de keto limpio, esta fase es mucho más corta y el cuerpo cruza suavemente hacia las grasas."]]},{"l":"Sal/Hambre","time":"12 – 24 h","ev":"human","on":["rinon","estomago","cerebro","hipofisis"],"f":[["sodio","rinon","fuera"],["grelina","estomago","cerebro"],["grelina","estomago","hipofisis"]],"lv":{"insulina":1,"glucagon":4,"leptina":3,"grelina":4,"cortisol":3,"bhb":1,"igf1":3,"gh":2},"c":{"ins":0,"glu":0,"fat":0,"tilt":0,"atp":4,"auto":0,"build":0},"chain":[["Insulina ↓","insulina"],["Riñón",0],["Suelta sal y agua","sodio"],["Estómago",0],["Olas de grelina","grelina"]],"t":["El riñón suelta sal y el estómago manda olas de hambre","Sin [[insulina|insulina]] que lo frene, el riñón elimina sodio y agua rápido ([[natriuresis|natriuresis]]). Al mismo tiempo, el estómago vacío suelta picos de [[grelina|grelina]] coincidiendo con tus horas habituales de comer.","La insulina ordenaba recuperar sal en los túbulos renales; al desaparecer, el sodio se escapa y el agua le sigue por ósmosis. Esa caída de sal y volumen explica la mayoría de mareos y dolores de cabeza iniciales."],"deep":[["Por qué pierdes peso y volumen tan deprisa","Aquí se juntan dos pérdidas de agua a la vez: cada gramo de [[glucogeno|glucógeno]] que vacía el hígado suelta ~3 g de agua asociada, y además el riñón sin insulina deja escapar gramos de sodio por [[natriuresis|natriuresis]], arrastrando aún más agua por ósmosis."],["Por qué el agua sin minerales puede hacerte sentir peor","Si pierdes sodio y bebes solo agua pura (especialmente agua de ósmosis con cero minerales), baja tu volumen sanguíneo y la tensión. El cuerpo reacciona disparando [[cortisol|cortisol]] y adrenalina para compensar, provocando dolor de cabeza, fatiga o mareo al ponerte de pie. Reponer agua con sodio, potasio y magnesio evita casi todo este malestar."],["La verdad sobre las olas de grelina","El estómago dispara [[grelina|grelina]] por reloj aprendido a tus horas típicas de comida. El pico dura unos 30–60 minutos y cae solo aunque no comas nada. Además, esa misma grelina avisa a la hipófisis para empezar a subir la [[gh|GH]] protectora."]],"note":"PMID 1473613 (efecto directo de la insulina sobre la reabsorción renal de sodio)."},{"l":"Cetonas","time":"18 – 36 h","ev":"human","on":["grasa","higado","cerebro","musculo"],"f":[["graso","grasa","higado"],["bhb","higado","cerebro"],["bhb","higado","musculo"]],"lv":{"insulina":1,"glucagon":4,"leptina":2,"grelina":3,"cortisol":3,"bhb":3,"igf1":3,"gh":3,"t3":3},"c":{"ins":0,"glu":0,"fat":1,"tilt":0.4,"atp":4,"auto":0,"build":0},"chain":[["Insulina baja","insulina"],["Grasa se abre",0],["Ácidos grasos","graso"],["Hígado",0],["Cetonas BHB","bhb"]],"t":["Se abre la despensa de grasa y nacen las cetonas","Al soltarse el candado de la [[insulina|insulina]], tus células de grasa liberan ácidos grasos hacia el hígado. Allí se transforman en [[bhb|cetonas BHB]] que viajan a alimentar cerebro, corazón y músculo.","Cuando el hígado se queda sin [[glucogeno|glucógeno]] y le entra una avalancha de grasa, no puede quemarla toda ahí mismo: la trocea en paquetes solubles en agua que pueden cruzar hasta el cerebro."],"deep":[["El giro metabólico en la célula","Fíjate en la célula ahora: la puerta [[glut4|GLUT4]] sigue cerrada, pero la puerta de grasa y [[bhb|BHB]] se abre de par en par. Los ácidos grasos y las cetonas entran directos a la mitocondria para producir [[atp|ATP]] sin depender de azúcar externo."],["Cómo ahorra tu masa muscular desde aquí","A medida que el cerebro empieza a quemar [[bhb|BHB]] en vez de depender al 100 % de glucosa, cae drásticamente la necesidad de fabricar azúcar nuevo. Y la poca glucosa que todavía hace falta sale en gran parte del glicerol que sobra al desmontar tu propia grasa."],["Cómo lo notas en tu cuerpo","Suele marcar el fin del «bajón de transición»: la energía se vuelve más plana y estable, disminuye la sensación de hambre (porque el BHB atenúa la [[grelina|grelina]]) y puede aparecer un ligero sabor metálico o afrutado en el aliento por la acetona."]]},{"l":"AMPK","time":"24 – 48 h","ev":"mixed","p":"cell","on":["musculo","higado"],"cc":["atp","mito","ampk","mtor"],"f":[["bhb","higado","musculo"]],"lv":{"insulina":1,"glucagon":4,"leptina":2,"grelina":3,"cortisol":3,"bhb":3,"igf1":2,"gh":4,"t3":3},"c":{"ins":0,"glu":0,"fat":1,"tilt":1,"atp":3,"auto":0,"build":0},"chain":[["Sin nutrientes externos",0],["Sube ratio AMP/ATP",0],["Se enciende AMPK",0],["Se apaga mTORC1",0]],"t":["Dentro de la célula se inclina el balancín maestro","Al bajar la entrada de nutrientes, las pilas de [[atp|ATP]] se recargan a otro ritmo y sube el AMP (pila gastada). Esa señal enciende a [[ampk|AMPK]] mientras la ausencia de insulina y aminoácidos apaga a [[mtorc1|mTORC1]].","El AMP funciona como una alarma amplificada que encaja físicamente en AMPK. Al inclinarse el balancín hacia reparar, la célula corta gastos de construcción y da luz verde al mantenimiento."],"deep":[["Por qué el AMP es una alarma tan sensible","Gracias a la reacción 2 ADP → 1 ATP + 1 AMP, que tus reservas de [[atp|ATP]] bajen apenas un pequeño porcentaje hace que el AMP se multiplique varias veces. Así [[ampk|AMPK]] detecta la escasez con enorme antelación, muchísimo antes de que la célula sufra un apagón real."],["Los dos interruptores se coordinan","Para que arranque la limpieza profunda no basta solo con bajar el azúcar: también tienen que faltar aminoácidos e [[insulina|insulina]] para que [[mtorc1|mTORC1]] se apague del todo y deje de frenar la maquinaria de reciclaje (ULK1)."],["Matiz científico honesto","La bajada fuerte de la actividad de mTORC1 al ayunar está muy bien documentada en humanos; en cambio, cuánto sube AMPK exactamente en músculo humano en reposo varía bastante según el tejido, el nivel de reservas y si te mueves suavemente."]],"note":"En móvil cambiamos automáticamente al «Zoom en la célula» para que veas el balancín en acción."},{"l":"Reciclaje","time":"36 – 72 h","ev":"mixed","p":"cell","on":["musculo","higado"],"cc":["autofagia","lisosoma","proteina"],"f":[["bhb","higado","musculo"]],"lv":{"insulina":1,"glucagon":4,"leptina":1,"grelina":2,"cortisol":3,"bhb":4,"igf1":2,"gh":4,"t3":3},"c":{"ins":0,"glu":0,"fat":1,"tilt":1,"atp":3,"auto":2,"build":0},"chain":[["mTORC1 OFF + AMPK ON",0],["Autofagosoma envuelve",0],["Lisosoma tritura",0],["Piezas recicladas","amino"]],"t":["Arrancan la autofagia y la mitofagia","Una bolsa de doble membrana (autofagosoma) rodea proteínas defectuosas y mitocondrias viejas ([[mitofagia|mitofagia]]). El [[lisosoma|lisosoma]] se funde con ella, las desmonta y devuelve ladrillos limpios para reutilizar.","[[mtorc1|mTORC1]] tenía la limpieza con el freno de mano echado. Al apagarse suelta ese freno, y [[ampk|AMPK]] pisa además el acelerador del reciclaje celular."],"deep":[["Por qué conviene retirar mitocondrias gastadas","Con el uso diario, algunas mitocondrias pierden voltaje en su membrana: producen menos [[atp|ATP]] y sueltan demasiados radicales libres que dañan el entorno. La [[mitofagia|mitofagia]] las detecta por etiquetas químicas, las envuelve y las entrega al [[lisosoma|lisosoma]] para recuperar sus componentes."],["Un taller de reciclaje, no de autodestrucción","Muchas personas temen que la [[autofagia|autofagia]] «coma tejido sano». En realidad es altamente selectiva: prioriza proteínas mal plegadas, restos acumulados y orgánulos defectuosos, convirtiéndolos en aminoácidos reutilizables para fabricar las enzimas esenciales que tu cuerpo sigue necesitando."],["Qué han medido los estudios en humanos","Estudios en humanos con ayuno de 48–72 h (como Vendelbo et al., 2014) registraron ~50 % menos señalización de mTOR y aumentos en marcadores de autofagia (LC3B-II) en músculo, además de grandes cambios en el proteoma plasmático hacia el día 3 (Pietzner et al., Nature Metabolism 2024). Aun así, la hora exacta de pico varía de una persona a otra."]],"note":"PMID 38154612 · En humanos el ritmo exacto de autofagia depende de reservas previas, ejercicio y tejido."},{"l":"Cerebro","time":"48 – 72 h","ev":"mixed","on":["cerebro","hipofisis","tiroides","suprarrenal","grasa","musculo","higado"],"f":[["gh","hipofisis","grasa"],["cortisol","suprarrenal","higado"],["bhb","higado","cerebro"],["t3","tiroides","musculo"]],"hot":["orexina","cortisol","gh","t3","bhb"],"lv":{"insulina":1,"glucagon":4,"leptina":1,"grelina":2,"cortisol":4,"bhb":4,"igf1":2,"gh":5,"t3":2,"orexina":5},"c":{"ins":0,"glu":0,"fat":1,"tilt":1,"atp":4,"auto":2,"build":0},"chain":[["Cetonas altas","bhb"],["Cerebro alerta (Orexina)","orexina"],["Hipófisis → GH ↑","gh"],["Hígado → T3 ↓","t3"]],"t":["Mente despejada, músculo protegido, cuerpo en modo eco","En el cerebro mandan [[bhb|BHB]] y [[orexina|orexina]]; la hipófisis multiplica la [[gh|GH]] para cuidar el músculo; y el hígado frena la [[t3|T3]] tiroidea para reducir el gasto de calor.","Es pura ingeniería evolutiva: si llevas 3 días sin comer necesitas lucidez mental y musculatura intacta para conseguir alimento, pero gastando las mínimas calorías en reposo."],"deep":[["El umbral sistémico del día 3","El estudio de proteómica humana de Pietzner et al. (Nature Metabolism, 2024) descubrió que hacia el tercer día completo sin comer cambia de forma coordinada más de un millar de proteínas en sangre en casi todos los órganos: es el momento en el que la adaptación pasa de local a sistémica."],["Por qué se combinan claridad mental y manos frías","En tu cabeza, las [[bhb|cetonas]] ofrecen energía sin altibajos y la [[orexina|orexina]] te mantiene despierto. Al mismo tiempo, la caída de [[leptina|leptina]] e [[insulina|insulina]] hace que el hígado convierta menos T4 en [[t3|T3]] activa: el cuerpo baja un par de grados la calefacción periférica (manos y pies fríos, totalmente reversible)."],["BDNF e inflamación: qué sabemos hoy","En animales y laboratorio, niveles altos de BHB estimulan [[bdnf|BDNF]] (apoyo a conexiones neuronales) e inhiben el inflamasoma NLRP3. En personas todavía se estudia cuánto de ese efecto se traduce directamente en cambios medibles a corto plazo."]],"note":"PMID 27253067 · PMC4352123 · Los efectos directos sobre BDNF y NLRP3 proceden sobre todo de animales y laboratorio."},{"l":"Defensas","time":"72 – 96 h","ev":"animal","on":["medula","higado"],"f":[["igf1","higado","medula"]],"lv":{"insulina":1,"glucagon":4,"leptina":1,"grelina":2,"cortisol":4,"bhb":5,"igf1":1,"gh":5,"t3":2,"orexina":4},"c":{"ins":0,"glu":0,"fat":1,"tilt":1,"atp":4,"auto":2,"build":0},"chain":[["Hígado sin nutrientes",0],["IGF-1 ↓ · PKA ↓","igf1"],["Médula ósea",0],["Células madre protegidas",0]],"t":["Cae IGF-1 al mínimo y las células madre entran en modo espera","Aunque la [[gh|GH]] sigue altísima protegiendo el músculo, el hígado reduce al mínimo el [[igf1|IGF-1]]. En la médula ósea, al bajar IGF-1 y la enzima PKA, las células madre pasan a modo resistencia.","Fabricar millones de células inmunitarias sin nutrientes entrando malgastaría recursos. Bajar IGF-1 y PKA quita presión de división a las células madre y las deja listas en la línea de salida."],"deep":[["La paradoja GH altísima + IGF-1 por los suelos","Parece contradictorio porque normalmente la GH hace subir el IGF-1. Pero tras 3–4 días sin comida, el hígado desconecta esa respuesta (resistencia hepática a la GH): así conservas el efecto protector y quemagrasa de la [[gh|GH]] mientras mantienes apagado el botón de crecimiento ([[igf1|IGF-1]])."],["El mecanismo de las células madre (estudio de 2014)","En el trabajo de Cheng y Longo (Cell Stem Cell 2014), esa caída de [[igf1|IGF-1]] y PKA en ratones permitió retirar glóbulos blancos envejecidos y activar señales de renovación en las células madre hematopoyéticas, que luego regeneraron defensas jóvenes al volver a comer."],["Rigor y límites en humanos","En humanos está confirmado que el IGF-1 desciende de forma muy marcada en ayunos de 72–96 horas y que el ahorro de proteína muscular alcanza su máximo (cerebro funcionando al 50–70 % con [[bhb|BHB]]). Sin embargo, un «reseteo completo del sistema inmune» con un plazo fijo en personas sanas todavía no está demostrado de forma definitiva."]],"note":"PMID 24905167 · Evidencia mecanística sólida en ratones; en humanos todavía preliminar."},{"l":"Reconstruir","time":"Al volver a comer","ev":"human","m":"fed","on":["intestino","pancreas","higado","musculo","medula"],"f":[["amino","intestino","musculo"],["insulina","pancreas","musculo"],["igf1","higado","medula"],["igf1","higado","musculo"]],"lv":{"insulina":4,"glucagon":1,"leptina":2,"grelina":1,"cortisol":2,"bhb":1,"igf1":3,"gh":2,"t3":3,"orexina":2},"c":{"ins":1,"glu":1,"fat":0,"tilt":-1,"atp":5,"auto":0,"build":1},"chain":[["Caldo y proteína suave","amino"],["Insulina suave ↑","insulina"],["mTORC1 ON",0],["Reconstrucción celular",0]],"t":["Vuelves a comer: el interruptor inverso construye lo nuevo","Entran aminoácidos limpios, regresa suave la [[insulina|insulina]], vuelve a subir la [[t3|T3]] y se reactiva [[mtorc1|mTORC1]]. Las células aprovechan el espacio limpio para fabricar proteínas y mitocondrias nuevas.","Limpiar sin reconstruir desgasta; construir sin limpiar acumula residuos. El verdadero beneficio biológico nace de completar las dos mitades del ciclo."],"deep":[["Por qué la reconstrucción ocurre AQUÍ (y no durante el ayuno)","El ayuno es la fase de demolición selectiva y reciclaje, pero levantar tejido nuevo —renovar la mucosa del intestino, fabricar mitocondrias nuevas y reponer proteínas— requiere ladrillos frescos (aminoácidos) y la señal de obra de [[insulina|insulina]], [[igf1|IGF-1]] y [[mtorc1|mTORC1]]."],["Por qué hay que volver despacio (el riesgo oculto de los electrolitos)","Cuando llevas 3–5 días sin comer, tus células han vivido con insulina mínima. Si rompes el ayuno de golpe con un atracón de carbohidratos rápidos, el pico brusco de [[insulina|insulina]] mete glucosa, fósforo, potasio y magnesio dentro de las células a toda velocidad, pudiendo desplomar esos minerales en sangre (el principio del síndrome de realimentación)."],["Cómo hacerlo bien en la práctica","Empezar con un caldo de huesos templado con sal (rico en glicina y glutamina para la pared intestinal), esperar un rato y pasar a raciones pequeñas de proteína fácil de digerir y grasas suaves (huevo, pescado, aguacate, fermentados) permite que la insulina, las enzimas digestivas y la [[t3|T3]] se reactiven sin sobresaltos."]],"note":"Tras ayunos de varios días, reintroduce la comida despacio durante 2–3 días; si tomas medicación o tienes patologías, hazlo bajo control médico."}];
 
 /* ---------- Construcción de controles dinámicos ---------- */
 $('#tiles').innerHTML=S.map((s,i)=>`<button type="button" data-s="${i}" aria-label="Paso ${i+1}: ${s.l}"><i></i>${s.l}</button>`).join('');
@@ -1661,7 +1131,7 @@ function render(){
   $('#termPop').classList.remove('show');
 
   /* Deep Why accordion (stays open once expanded by user) */
-  $('#deepBody').innerHTML=(deepArr||[]).map(p=>`<p>${linkify(p)}</p>`).join('');
+  $('#deepBody').innerHTML=(deepArr||[]).map(item=>Array.isArray(item)?`<div class="deep-sec"><h3>${item[0]}</h3><p>${linkify(item[1])}</p></div>`:`<p>${linkify(item)}</p>`).join('');
 
   /* Route / Organ chips */
   const by={};
